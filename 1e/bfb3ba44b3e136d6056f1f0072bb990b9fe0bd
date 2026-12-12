@@ -1,0 +1,96 @@
+.github/workflows/pages.yml
+  h_cc1f32aec57e6b 1-50
+.gitignore
+  h_cc1f32aec57e6b 1-5
+README.md
+  h_cc1f32aec57e6b 1-27
+index.html
+  h_cc1f32aec57e6b 1
+package-lock.json
+  h_cc1f32aec57e6b 1-1013
+package.json
+  h_cc1f32aec57e6b 1-26
+public/canopy-icon.svg
+  h_cc1f32aec57e6b 1-4
+src/CreateWorldPanel.tsx
+  h_cc1f32aec57e6b 1-31
+src/actions.ts
+  h_cc1f32aec57e6b 1-126
+src/atmosphere.ts
+  h_cc1f32aec57e6b 1-67
+src/audio.ts
+  h_cc1f32aec57e6b 1-49
+src/bindings.ts
+  h_cc1f32aec57e6b 1-22
+src/blockout.ts
+  h_cc1f32aec57e6b 1-32
+src/contracts.ts
+  h_cc1f32aec57e6b 1-30
+src/controller.ts
+  h_cc1f32aec57e6b 1-74
+src/creation/image-input.ts
+  h_cc1f32aec57e6b 1-19
+src/creation/panel.css
+  h_cc1f32aec57e6b 1
+src/creation/scheme.ts
+  h_cc1f32aec57e6b 1-74
+src/flagship/architecture.ts
+  h_cc1f32aec57e6b 1-197
+src/flagship/forest.ts
+  h_cc1f32aec57e6b 1-194
+src/flagship/index.ts
+  h_cc1f32aec57e6b 1-26
+src/flagship/kitchen.ts
+  h_cc1f32aec57e6b 1-183
+src/flagship/music.ts
+  h_cc1f32aec57e6b 1-170
+src/flagship/studio.ts
+  h_cc1f32aec57e6b 1-171
+src/flagship/terrain.ts
+  h_cc1f32aec57e6b 1-123
+src/gameplay-visual.ts
+  h_cc1f32aec57e6b 1-58
+src/generated-world.ts
+  h_cc1f32aec57e6b 1-61
+src/lens.ts
+  h_cc1f32aec57e6b 1-34
+src/main.tsx
+  h_cc1f32aec57e6b 1-175
+src/panel-collision.ts
+  h_cc1f32aec57e6b 1-63
+src/runtime.ts
+  h_cc1f32aec57e6b 1-472
+src/style.css
+  h_cc1f32aec57e6b 1-14
+src/vite-env.d.ts
+  h_cc1f32aec57e6b 1
+src/weather/model.ts
+  h_cc1f32aec57e6b 1-15
+src/world.ts
+  h_cc1f32aec57e6b 1
+test/actions.test.ts
+  h_cc1f32aec57e6b 1-40
+test/astra-lab.test.ts
+  h_cc1f32aec57e6b 1-33
+test/bindings.test.ts
+  h_cc1f32aec57e6b 1-18
+test/controller.test.ts
+  h_cc1f32aec57e6b 1-48
+test/flagship.test.ts
+  h_cc1f32aec57e6b 1-70
+test/panel-collision.test.ts
+  h_cc1f32aec57e6b 1-23
+tsconfig.json
+  h_cc1f32aec57e6b 1-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1ebfb3ba44b3e136d6056f1f0072bb990b9fe0bd",
+  "prompts": {},
+  "humans": {
+    "h_cc1f32aec57e6b": {
+      "author": "Muhammad Naufal Mahdi <053792227@ecampus.ut.ac.id>"
+    }
+  }
+}
