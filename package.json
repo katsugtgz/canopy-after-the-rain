@@ -1,0 +1,26 @@
+{
+  "name": "canopy-after-the-rain",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 46273 --strictPort",
+    "preview": "vite preview --host 127.0.0.1 --port 46274 --strictPort",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit --noUnusedLocals --noUnusedParameters",
+    "build": "tsc --noEmit && vite build"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.181.2"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "@types/three": "0.181.0",
+    "typescript": "5.9.3",
+    "vite": "8.4.1"
+  }
+}
