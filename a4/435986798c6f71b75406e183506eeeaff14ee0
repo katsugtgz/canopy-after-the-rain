@@ -1,0 +1,24 @@
+src/flagship/kitchen.ts
+  h_cc1f32aec57e6b 1,182,184
+src/flagship/object-instruments.ts
+  h_cc1f32aec57e6b 1,48-52,84
+src/kitchen-coffee.ts
+  h_cc1f32aec57e6b 6-11
+src/station-cue.ts
+  h_cc1f32aec57e6b 3,27
+test/feedback.test.ts
+  h_cc1f32aec57e6b 32,34-35
+test/object-instruments.test.ts
+  h_cc1f32aec57e6b 53-79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a4435986798c6f71b75406e183506eeeaff14ee0",
+  "prompts": {},
+  "humans": {
+    "h_cc1f32aec57e6b": {
+      "author": "Muhammad Naufal Mahdi <053792227@ecampus.ut.ac.id>"
+    }
+  }
+}
