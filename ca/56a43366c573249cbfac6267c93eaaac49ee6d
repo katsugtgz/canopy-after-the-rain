@@ -1,0 +1,26 @@
+src/field.css
+  h_cc1f32aec57e6b 1-72
+src/guide.ts
+  h_cc1f32aec57e6b 1-88
+src/main.tsx
+  h_cc1f32aec57e6b 10,12,31,35-36,57-65,69-70,73-74,77,93-96,98,110-119,124,126-127,132,135,142,145,147,149-157,160,198,200
+src/runtime.ts
+  h_cc1f32aec57e6b 2-3,27-28,30,76-80,120,148-151,214,217-240,244,300-302,323,336,339-340,347-350,353-357,468-470,472,505-506,513
+src/travel.ts
+  h_cc1f32aec57e6b 1-46
+test/guide.test.ts
+  h_cc1f32aec57e6b 1-18
+test/travel.test.ts
+  h_cc1f32aec57e6b 1-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ca56a43366c573249cbfac6267c93eaaac49ee6d",
+  "prompts": {},
+  "humans": {
+    "h_cc1f32aec57e6b": {
+      "author": "Muhammad Naufal Mahdi <053792227@ecampus.ut.ac.id>"
+    }
+  }
+}
