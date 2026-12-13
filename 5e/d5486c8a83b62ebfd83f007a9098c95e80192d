@@ -1,0 +1,52 @@
+README.md
+  h_cc1f32aec57e6b 15-25
+package-lock.json
+  h_cc1f32aec57e6b 3,9
+package.json
+  h_cc1f32aec57e6b 3
+scripts/scene-budget.ts
+  h_cc1f32aec57e6b 1-28
+src/atmosphere.ts
+  h_cc1f32aec57e6b 2,24,32,41,46,55-62,77
+src/audio.ts
+  h_cc1f32aec57e6b 19,24-27,44-61,64-72
+src/contracts.ts
+  h_cc1f32aec57e6b 23
+src/creek-lights.ts
+  h_cc1f32aec57e6b 1-51
+src/flagship/architecture.ts
+  h_cc1f32aec57e6b 185-192,201-208
+src/flagship/forest.ts
+  h_cc1f32aec57e6b 84,163,166,168
+src/flagship/studio.ts
+  h_cc1f32aec57e6b 16-29,43,151-154,165,170
+src/flagship/terrain.ts
+  h_cc1f32aec57e6b 25-44,60,109-119,134,140,153
+src/gameplay-visual.ts
+  h_cc1f32aec57e6b 31,38-41,57
+src/guide.ts
+  h_cc1f32aec57e6b 70
+src/kitchen-egg.ts
+  h_cc1f32aec57e6b 54
+src/runtime.ts
+  h_cc1f32aec57e6b 55,171,207-211,245-247,406,419,444,506
+test/ambience.test.ts
+  h_cc1f32aec57e6b 1-22
+test/carry.test.ts
+  h_cc1f32aec57e6b 1-20
+test/render-budget.test.ts
+  h_cc1f32aec57e6b 1-24
+test/waypoints.test.ts
+  h_cc1f32aec57e6b 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5ed5486c8a83b62ebfd83f007a9098c95e80192d",
+  "prompts": {},
+  "humans": {
+    "h_cc1f32aec57e6b": {
+      "author": "Muhammad Naufal Mahdi <053792227@ecampus.ut.ac.id>"
+    }
+  }
+}
