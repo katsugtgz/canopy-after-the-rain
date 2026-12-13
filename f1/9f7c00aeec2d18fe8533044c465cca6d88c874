@@ -1,0 +1,22 @@
+scripts/scene-budget.ts
+  h_cc1f32aec57e6b 18
+src/flagship/music.ts
+  h_cc1f32aec57e6b 2,20-21,24-56,63
+src/flagship/terrain.ts
+  h_cc1f32aec57e6b 40,114,120
+test/key-batches.test.ts
+  h_cc1f32aec57e6b 1-30
+test/render-budget.test.ts
+  h_cc1f32aec57e6b 15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f19f7c00aeec2d18fe8533044c465cca6d88c874",
+  "prompts": {},
+  "humans": {
+    "h_cc1f32aec57e6b": {
+      "author": "Muhammad Naufal Mahdi <053792227@ecampus.ut.ac.id>"
+    }
+  }
+}
