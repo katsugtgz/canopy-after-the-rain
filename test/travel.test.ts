@@ -1,0 +1,20 @@
+import {expect,test} from 'bun:test'
+import {TouchDeck} from '../src/travel'
+test('a thumb rests without movement, a second thumb looks, and pinching never leaves the player walking',()=>{
+ const deck=new TouchDeck()
+ deck.start(1,90,320,360)
+ deck.move(1,93,318)
+ expect(deck.walk()).toEqual({side:0,forward:0})
+ deck.start(2,280,324,360)
+ expect(deck.move(2,298,331)).toMatchObject({lookX:18,lookY:7})
+ deck.move(1,90,270)
+ expect(deck.walk().forward).toBeCloseTo(1,3)
+ deck.end(2)
+ deck.start(3,80,225,360)
+ expect(deck.move(3,80,199).pinch).toBeGreaterThan(0)
+ expect(deck.walk()).toEqual({side:0,forward:0})
+ deck.end(3)
+ expect(deck.walk()).toEqual({side:0,forward:0})
+ deck.end(1)
+ expect(deck.walk()).toEqual({side:0,forward:0})
+})

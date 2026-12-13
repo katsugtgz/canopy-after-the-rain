@@ -1,14 +1,27 @@
+import {BLOOM_END,coffeePourActive} from '../kitchen-coffee'
 import * as T from 'three'
-import {group,pi,tau,Studio,mat} from './studio'
+import {kettleInstruments,hobInstruments,brewerReadout} from './object-instruments'
+import {friedEgg} from './fried-egg'
+import {group,pi,Studio,mat} from './studio'
 const ink=0x232826,stainless=0xc7c8c3,china=0xf0e5c9,walnut=0x996233
+const clamp01=(n:number)=>Math.max(0,Math.min(1,n))
+const smooth=(n:number)=>{const t=clamp01(n);return t*t*(3-2*t)}
 function wisps(s:Studio,parent:T.Object3D){
- const material=new T.MeshBasicMaterial({color:0xdce7e9,transparent:true,opacity:.08,depthWrite:false,side:T.DoubleSide})
- for(let i=0;i<4;i++){
-  const phase=i*.25,w=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(0,0,0),new T.Vector3(.008,.051,.018),new T.Vector3(-.019,.105,.033),new T.Vector3(.006,.162,-.016)]),12,.005,4),material.clone())
-  parent.add(w)
-  s.updates.push((_dt,_state,t)=>{const h=(phase+t*.59)%1;w.position.set(Math.cos(i*2)*.026,.15*h,-.013*i);w.rotation.y=i+t*.78;w.material.opacity=.12*Math.sin(h*pi);w.scale.setScalar(.53+h)})
- }
- material.dispose()
+ // Four animated wisps share a mesh, a material and one draw per active plume.
+ const material=new T.MeshBasicMaterial({color:0xdce7e9,transparent:true,opacity:.085,depthWrite:false,side:T.DoubleSide})
+ const path=new T.CatmullRomCurve3([new T.Vector3(0,0,0),new T.Vector3(.008,.051,.018),new T.Vector3(-.019,.105,.033),new T.Vector3(.006,.162,-.016)])
+ const w=new T.InstancedMesh(new T.TubeGeometry(path,10,.0045,4,false),material,4),pose=new T.Object3D()
+ w.boundingSphere=new T.Sphere(new T.Vector3(0,.18,0),.35)
+ w.instanceMatrix.setUsage(T.DynamicDrawUsage);parent.add(w)
+ s.updates.push((_dt,_state,t)=>{
+  if(!parent.visible)return
+  for(let i=0;i<4;i++){
+   const h=(i*.25+t*.59)%1
+   pose.position.set(Math.cos(i*2)*.026,.15*h,-.013*i);pose.rotation.y=i+t*.78
+   pose.scale.setScalar((.51+h)*Math.sin(pi*h));pose.updateMatrix();w.setMatrixAt(i,pose.matrix)
+  }
+  w.instanceMatrix.needsUpdate=true
+ })
 }
 function cold(s:Studio){
  const x=-2.549,z=-6.518,g=group(s.root,'R02 • brushed nickel icebox',x,0,z),steel=s.silver
@@ -68,16 +81,18 @@ function cold(s:Studio){
  s.updates.push(()=>{target.position.set(.743,.6,.105);door.localToWorld(target.position)})
 }
 function hob(s:Studio,g:T.Group) {
- const x=-1.324,z=-6.34,p=group(g,'R07 • omelette',x,.916,z)
+ const x=-1.324,z=-6.34,p=group(g,'R07 • breakfast griddle',x,.916,z)
  s.box(p,s.glaze,0x1f272c,0,.009,0,.86,.029,.53,.012)
  for(const px of [-.135,.186])s.ring(p,s.steel,0x827765,px,.025,-.029,.144,.002)
  const hot=new T.Mesh(new T.TorusGeometry(.126,.006,8,40),new T.MeshStandardMaterial({color:0xff450e,emissive:0xf85214,emissiveIntensity:2}))
- hot.rotation.x=pi*.5;hot.position.set(-.135,.032,-.029);p.add(hot);s.updates.push((_dt,s)=>{hot.visible=s.heating})
- for(let i=0;i<3;i++){
-  const k=.133+i*.082
-  s.rod(p,s.silver,stainless,[k,.023,.206],[k,.054,.206],.027)
-  s.box(p,s.steel,ink,k,.056,.214,.004,.003,.015)
+ hot.rotation.x=pi*.5;hot.position.set(-.135,.032,-.029);p.add(hot);hobInstruments(s,p,hot)
+ const knob=group(p,'Heat dial',.214,.023,.206)
+ s.rod(knob,s.silver,stainless,[0,0,0],[0,.04,0],.036)
+ s.box(knob,s.steel,ink,0,.042,.018,.006,.003,.025)
+ for(let i=0;i<5;i++){
+  const a=(i-2)*.56;s.box(p,s.glaze,china,.214+.05*Math.sin(a),.026,.206-.05*Math.cos(a),.003,.003,.008).y=-a
  }
+ s.updates.push((dt,state)=>{knob.rotation.y+=((state.heating?2.08:0)-knob.rotation.y)*(1-Math.exp(-dt*12))})
  s.target('stove','Cooktop',[x+.214,1.004,z+.212],p,.167)
  const pan=group(p,'Forged sauté pan',-.135,.036,-.029)
  s.pot(pan,s.glaze,0x2e2c2a,0,0,0,[[0,0],[.105,.001],[.128,.008],[.14,.023],[.152,.068],[.151,.074],[.146,.074],[.131,.027],[.119,.014],[0,.012]],48)
@@ -86,21 +101,10 @@ function hob(s:Studio,g:T.Group) {
  s.rod(pan,s.plain,ink,[-.102,.048,.169],[-.207,.064,.331],.021,.017,18)
  for(const dx of [-.014,.014])s.ball(pan,s.silver,stainless,[-.065+dx,.049,.115+dx*.54],[.0052,.0052,.0052],10)
  s.target('pan','Pan',[x-.135,1.004,z-.029],pan,.203)
- const egg=new T.Mesh(new T.LatheGeometry([[0,.014],[.126,.015],[.133,.026],[.132,.032],[.128,.029],[.116,.027],[.095,.0275],[.052,.0267],[0,.027]].map(([r,h])=>new T.Vector2(r,h)),52),new T.MeshStandardMaterial({roughness:.2,color:0xf7c245,side:T.DoubleSide}))
- const attr=egg.geometry.getAttribute('position')
- for(let i=0;i<attr.count;i++){
-  const X=attr.getX(i),Z=attr.getZ(i)
-  attr.setY(i,attr.getY(i)+.0013*Math.sin(49*X+118*Z)*Math.cos(Z*61))
- }
- egg.geometry.computeVertexNormals();pan.add(egg);egg.visible=false;s.art.eggLiquid=egg
- for(let i=0;i<37;i++){
-  const a=s.rand()*tau,r=.051+s.rand()*.077,k=.001+s.rand()*.004
-  s.ball(egg,s.glaze,0xffdd83,[r*Math.cos(a),.027,r*Math.sin(a)],[k,.65*k,k],7)
- }
+ friedEgg(s,pan,g)
  const plume=s.mover('steam',0,.041,0,pan);wisps(s,plume)
  s.pot(g,s.glaze,china,-.576,.917,-6.38,[[0,0],[.086,0],[.149,.027],[.147,.034],[.084,.012],[0,.01]],36)
- const meal=s.mover('platedEgg',-.576,.934,-6.38)
- for(let i=0;i<15;i++)s.ball(meal,s.glaze,i%4?0xffcc57:0xe5a039,[.065*Math.cos(i*2),.014,.042*Math.sin(i*2)],[.046,.018,.049],10)
+ const meal=s.art.platedEgg!
  s.shadow(g,-.576,.917,-6.38,.41,.41);s.target('plate','Egg plate',[-.576,.991,-6.38],meal,.161)
 }
 function brew(s:Studio,g:T.Group){
@@ -108,38 +112,86 @@ function brew(s:Studio,g:T.Group){
  s.rod(p,s.steel,ink,[0,0,0],[0,.022,0],.117)
  const kettle=s.mover('kettle',0,.024,0,p)
  s.pot(kettle,s.silver,0xd3bf96,0,0,0,[[0,0],[.087,0],[.103,.024],[.112,.085],[.105,.139],[.076,.188],[.063,.19],[.061,.181],[.099,.132],[.097,.023],[0,.013]])
- s.rod(kettle,s.steel,ink,[0,.187,0],[0,.201,0],.066,.069)
- s.ball(kettle,s.wood,walnut,[0,.208,0],[.021,.022,.021])
+ kettleInstruments(s,kettle)
+ const lid=group(kettle,'Kettle lid');s.rod(lid,s.steel,ink,[0,.187,0],[0,.201,0],.066,.069)
+ s.ball(lid,s.wood,walnut,[0,.208,0],[.021,.022,.021])
  s.line(kettle,s.plain,ink,[[-.083,.043,0],[-.167,.042,0],[-.166,.168,0],[-.093,.16,0]],.014)
  s.line(kettle,s.silver,stainless,[[.096,.041,0],[.162,.063,0],[.181,.142,0],[.201,.177,0],[.223,.176,0]],.01,22)
  s.target('kettle','Gooseneck',[x,y+.144,z],kettle,.156)
  const vapour=s.mover('kettleSteam',.22,.17,0,kettle);wisps(s,vapour)
  const filter=group(p,'Cone and scale',.477,0,0)
+ brewerReadout(s,filter)
  s.box(filter,s.steel,ink,0,.014,0,.284,.024,.214,.009)
- s.pot(filter,s.glass,0xa5cdc2,0,.027,0,[[0,0],[.082,.002],[.091,.023],[.079,.087],[.044,.142],[.054,.167],[.051,.171],[.041,.145],[.072,.087],[.085,.024],[.078,.009],[0,.008]],37)
- s.line(filter,s.steel,ink,[[.057,.112,0],[.125,.115,0],[.124,.048,0],[.084,.041,0]],.009)
- const liquid=s.mover('coffeeCarafe',0,.037,0,filter)
+ const carafe=group(filter,'Glass serving carafe');s.pot(carafe,s.glass,0xa5cdc2,0,.027,0,[[0,0],[.082,.002],[.091,.023],[.079,.087],[.044,.142],[.054,.167],[.051,.171],[.041,.145],[.072,.087],[.085,.024],[.078,.009],[0,.008]],37)
+ s.line(carafe,s.steel,ink,[[.057,.112,0],[.125,.115,0],[.124,.048,0],[.084,.041,0]],.009)
+ s.line(carafe,s.glass,0xa5cdc2,[[.041,.181,-.018],[.077,.192,-.008],[.084,.192,0],[.077,.192,.008],[.041,.181,.018]],.004,8)
+ const liquid=s.mover('coffeeCarafe',0,.037,0,carafe)
  s.pot(liquid,s.glaze,0x5d2813,0,0,0,[[0,0],[.073,.001],[.08,.024],[.074,.083],[.064,.099],[0,.099]])
  s.pot(filter,s.glaze,0xe9d4a6,0,.194,0,[[.017,0],[.081,.092],[.083,.097],[.078,.097],[.012,.008],[.017,0]],32)
  s.ring(filter,s.wood,walnut,0,.204,0,.057,.009)
- const grounds=group(filter,'Filter paper')
- s.pot(grounds,s.plain,china,0,0,0,[[.012,0],[.083,.106],[.08,.107],[.01,.008]])
- s.rod(grounds,s.matte,0x603218,[0,.041,0],[0,.067,0],.035,.052)
- grounds.position.y=.208
+ const paper=group(filter,'Folded filter paper'), grounds=group(filter,'Coffee bed')
+ s.pot(paper,s.plain,china,0,0,0,[[.012,0],[.083,.106],[.08,.107],[.01,.008]])
+ s.pot(grounds,s.matte,0x5d3825,0,.043,0,[[0,0],[.037,0],[.061,.031],[.043,.034],[0,.035]],24)
+ for(let i=0;i<13;i++){
+  const a=i*2.4,r=.01+.012*(i%4)
+  s.ball(grounds,s.matte,i%3?0x735239:0x45291d,[r*Math.cos(a),.081,r*Math.sin(a)],[.005,.003,.004],6)
+ }
+ for(let i=0;i<12;i++){const a=i*pi/6;s.rod(paper,s.plain,0xd7c29c,[.017*Math.sin(a),.016,.017*Math.cos(a)],[.08*Math.sin(a),.103,.08*Math.cos(a)],.0015,.002,4)}
+ paper.position.y=.208;grounds.position.y=.208
+ // The scoop and jar sit next to the dripper, not suspended in the carafe.
+ s.pot(p,s.glaze,0x84573c,.27,0,-.14,[[0,0],[.06,0],[.067,.016],[.065,.139],[.056,.151],[.054,.142],[.061,.029],[0,.021]],24)
+ s.rod(p,s.matte,0x523522,[.27,.093,-.14],[.27,.101,-.14],.055)
+ s.ball(p,s.silver,stainless,[.268,.11,-.125],[.027,.01,.033],10)
+ s.rod(p,s.wood,walnut,[.268,.108,-.12],[.32,.166,-.05],.007,.009)
  s.target('filter','Grounds',[x+.477,y+.283,z],filter,.114)
  s.target('brewer','Brewer',[x+.477,y+.103,z+.041],liquid,.10)
+ // The cone rests on the stand when the carafe is lifted.
+ s.rod(filter,s.steel,ink,[-.092,.02,-.077],[-.092,.2,-.077],.006)
+ s.rod(filter,s.steel,ink,[-.092,.198,-.077],[0,.198,0],.006)
+ const tapWater=group(g,'Tap stream',.31,.917,-6.477)
+ s.rod(tapWater,s.drop,0xc9eff0,[0,0,0],[0,1,0],.006,.005,7)
+ const serveStream=group(p,'Carafe to cup')
+ s.rod(serveStream,s.glaze,0x623018,[0,0,0],[0,1,0],.003,.0045,8)
+ let filling=0,serving=0,prevKettle='',prevBrew=''
  const stream=s.mover('coffeeStream',.477,.264,0,p)
  s.rod(stream,s.drop,0xd6f1f2,[0,0,0],[0,1,0],.004,.006)
  const drip=group(filter,'Drip');s.rod(drip,s.glaze,0x46210d,[0,.193,0],[0,.163,0],.0027)
  s.updates.push((dt,state,t)=>{
-  drip.visible=state.brew==='pouring';grounds.visible=state.filtered||state.brew==='pouring'
-  const k=state.brew==='pouring'?1:0, u=1-Math.exp(-dt*7)
+  if(prevKettle==='empty'&&state.kettle==='filled')filling=1.25
+  if(prevBrew==='ready'&&state.brew==='empty'&&state.mug==='full'&&state.mugPlace==='counter')serving=1.35
+  prevKettle=state.kettle;prevBrew=state.brew
+  filling=Math.max(0,filling-dt);serving=state.mugPlace==='counter'?Math.max(0,serving-dt):0
+  const fill=smooth(Math.min((1.25-filling)/.3,filling/.3))
+  const tip=smooth(Math.min((1.35-serving)/.38,serving/.38))
+  carafe.rotation.z=-.82*tip;carafe.position.y=.16*tip
+  // Exit lip points toward the mug; stream spans lip-to-rim only during the hold.
+  const lipx=.084*Math.cos(carafe.rotation.z)-.192*Math.sin(carafe.rotation.z)
+  const lipy=.084*Math.sin(carafe.rotation.z)+.192*Math.cos(carafe.rotation.z)
+  carafe.position.x=tip*(2.255-x-.477-lipx)
+  if(serving>0){
+   // Once the visitor pours, liquid visibly leaves the carafe and rises in the cup.
+   const drained=1-clamp01((serving-.38)/.59)
+   liquid.visible=drained<1;liquid.scale.y=Math.max(.02,1-drained)
+   surface.visible=drained>0;surface.position.y=.026+.07*drained
+  }else{surface.position.y=.096}
+  serveStream.visible=tip>.97;serveStream.position.set(.477+carafe.position.x+lipx,.115,.012)
+  serveStream.scale.y=Math.max(.001,carafe.position.y+lipy-.115)
+  paper.visible=state.paper;grounds.visible=state.filtered
+  const blooming=state.brew==='blooming',pouring=state.brew==='pouring'
+  const wet=state.brew!=='empty'
+  grounds.scale.y=wet?1+.29*Math.min(1,state.brewProgress/BLOOM_END):1
+  drip.visible=blooming||pouring;drip.scale.y=.98+.02*Math.sin(17*t)
+  const k=Number(coffeePourActive(state)),u=1-Math.exp(-dt*7)
   kettle.rotation.z+=(-.61*k-kettle.rotation.z)*u
   kettle.position.y+=(.024+k*.407-kettle.position.y)*u
   const a=kettle.rotation.z,lipX=.223*Math.cos(a)-.176*Math.sin(a),lipY=kettle.position.y+.223*Math.sin(a)+.176*Math.cos(a)
   kettle.position.x+=(k*(.477-lipX)-kettle.position.x)*u
-  stream.visible=k>0&&Math.abs(kettle.position.x+lipX-.477)<.014
-  stream.scale.y=Math.max(.01,lipY-.266);stream.position.x=kettle.position.x+lipX+.0015*Math.sin(5*t)
+  const spiral=pouring?k*.013:0;kettle.position.z+=(spiral*Math.sin(t*5)-kettle.position.z)*u
+  if(filling>0){kettle.position.x=-(x-.31)*fill;kettle.position.z=(-6.477-z)*fill}
+  lid.position.set(.12*fill,.10*fill,0);lid.rotation.z=-.54*fill
+  tapWater.visible=fill>.985;tapWater.position.y=y+kettle.position.y+.16;tapWater.scale.y=Math.max(.001,1.18-tapWater.position.y)
+  stream.visible=k>0&&Math.abs(kettle.position.x+lipX-.477)<.018
+  stream.scale.y=Math.max(.01,lipY-.266);stream.position.x=kettle.position.x+lipX;stream.position.z=kettle.position.z
  })
  const mug=s.mover('mug',2.255,.917,-6.292)
  mug.userData.deskPosition=new T.Vector3(1.72,.77,-1.48)

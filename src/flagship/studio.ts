@@ -13,8 +13,20 @@ export function rng(seed:number){
 export function mat(roughness=.68,metalness=0,settings:T.MeshStandardMaterialParameters={}){
  return new T.MeshStandardMaterial({roughness,metalness,vertexColors:true,...settings})
 }
-function grain(kind:'wood'|'weave'|'steel'|'soil'){
- const w=kind==='weave'?128:512,h=kind==='weave'?128:256,raw=new Uint8Array(w*h*4),rand=rng(42178)
+// Samples are immutable and seed-independent; texture state and GPU handles
+// remain world-owned. Re-entering the house need not regenerate 410k texels.
+type Grain='wood'|'weave'|'steel'|'soil'
+const samples=new Map<Grain,Uint8Array>()
+function grain(kind:Grain){
+ const w=kind==='weave'?128:512,h=kind==='weave'?128:256
+ let raw=samples.get(kind)
+ if(!raw){raw=makeSamples(kind,w,h);samples.set(kind,raw)}
+ const tex=new T.DataTexture(raw,w,h,T.RGBAFormat)
+ tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.generateMipmaps=true;tex.minFilter=T.LinearMipMapLinearFilter;tex.magFilter=T.LinearFilter;tex.anisotropy=4;tex.needsUpdate=true
+ return tex
+}
+function makeSamples(kind:Grain,w:number,h:number){
+ const raw=new Uint8Array(w*h*4),rand=rng(42178)
  const grainAt=new Float32Array(h).map(()=>rand())
  for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){
   const u=x/w,v=y/h,t=Math.sin(u*tau),s=Math.sin(v*tau),q=v*46+t*.45+Math.cos(3*u*tau+v*tau)*.19
@@ -28,9 +40,7 @@ function grain(kind:'wood'|'weave'|'steel'|'soil'){
   const value=Math.max(30,Math.min(k,255))
   raw[i]=raw[i+1]=raw[i+2]=value;raw[i+3]=255
  }
- const tex=new T.DataTexture(raw,w,h,T.RGBAFormat)
- tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.generateMipmaps=true;tex.minFilter=T.LinearMipMapLinearFilter;tex.magFilter=T.LinearFilter;tex.anisotropy=4;tex.needsUpdate=true
- return tex
+ return raw
 }
 export function group(parent:T.Object3D,name:string,x=0,y=0,z=0){
  const g=new T.Group();g.name=name;g.position.set(x,y,z);parent.add(g);return g
@@ -69,11 +79,13 @@ export class Studio{
  readonly ao:T.MeshBasicMaterial
  readonly root:T.Group
  readonly art:World['art']={}
+ readonly notes=new Set<string>()
  readonly solids:Box[]=[]
  readonly targets:Target[]=[]
  readonly updates:((dt:number,s:GameState,t:number)=>void)[]=[]
  readonly rand:()=>number
  readonly batches=new Map<T.Object3D,Map<T.Material,Part[]>>()
+ readonly deformDepth=new Map<T.Material,T.MeshDepthMaterial>()
  private readonly mappedDepth=new Map<T.Texture,T.MeshDepthMaterial>()
  constructor(readonly scene:T.Scene,seed:number){
   this.rand=rng(seed);this.root=group(scene,'Paviliun • lereng selatan')
@@ -137,8 +149,10 @@ export class Studio{
  flush(){
   const v=new T.Vector3(),n=new T.Vector3(),q=new T.Quaternion()
   for(const [parent,batch] of this.batches)for(const [m,parts] of batch){
-   const len=parts.reduce((t,a)=>t+a.g.getAttribute('position').count,0),pos=new Float32Array(len*3),normal=new Float32Array(len*3),rgb=new Float32Array(len*3),uv=new Float32Array(len*2),indices:number[]=[]
-   let offset=0
+   const len=parts.reduce((t,a)=>t+a.g.getAttribute('position').count,0),pos=new Float32Array(len*3),normal=new Float32Array(len*3),rgb=new Float32Array(len*3),uv=new Float32Array(len*2)
+   const Index=len<65535?Uint16Array:Uint32Array
+   const indices=new Index(parts.reduce((n,p)=>n+(p.g.index?.count??p.g.attributes.position.count),0))
+   let offset=0,cur=0
    for(const {g,tint,p,rot,size} of parts){
     const P=g.getAttribute('position'),N=g.getAttribute('normal'),U=g.getAttribute('uv'),C=g.getAttribute('color'),ix=g.getIndex()
     q.setFromEuler(rot)
@@ -149,12 +163,12 @@ export class Studio{
      rgb[3*i]=tint.r*(C?C.getX(j):1);rgb[3*i+1]=tint.g*(C?C.getY(j):1);rgb[3*i+2]=tint.b*(C?C.getZ(j):1)
      if(U){uv[2*i]=U.getX(j);uv[2*i+1]=U.getY(j)}
     }
-    for(let j=0;j<(ix?.count??P.count);j++)indices.push(offset+(ix?ix.getX(j):j))
+    for(let j=0;j<(ix?.count??P.count);j++)indices[cur++]=offset+(ix?ix.getX(j):j)
     offset+=P.count
    }
    const mesh=new T.BufferGeometry()
    mesh.setAttribute('position',new T.BufferAttribute(pos,3));mesh.setAttribute('normal',new T.BufferAttribute(normal,3))
-   mesh.setAttribute('color',new T.BufferAttribute(rgb,3));mesh.setAttribute('uv',new T.BufferAttribute(uv,2));mesh.setIndex(indices)
+   mesh.setAttribute('color',new T.BufferAttribute(rgb,3));mesh.setAttribute('uv',new T.BufferAttribute(uv,2));mesh.setIndex(new T.BufferAttribute(indices,1))
    const obj=new T.Mesh(mesh,m);obj.name=parent.name+' / '+m.type
    obj.castShadow=!m.transparent&&m!==this.mud;obj.receiveShadow=!m.transparent
    if(obj.castShadow&&m instanceof T.MeshStandardMaterial&&m.map){
@@ -163,6 +177,12 @@ export class Studio{
     let depth=this.mappedDepth.get(m.map)
     if(!depth){depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:m.map});this.mappedDepth.set(m.map,depth)}
     obj.customDepthMaterial=depth
+   }
+   const custom=this.deformDepth.get(m)
+   if(custom){
+    if(obj.castShadow)obj.customDepthMaterial=custom
+    mesh.computeBoundingSphere()
+    if(mesh.boundingSphere)mesh.boundingSphere.radius+=.4
    }
    parent.add(obj)
   }

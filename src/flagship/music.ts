@@ -1,4 +1,7 @@
 import * as T from 'three'
+import {seatLoad} from './seat-load'
+import {musicReadout} from './object-instruments'
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {group,grid,pi,Studio,type P} from './studio'
 const ink=0x23252a, slate=0x3b4047,silver=0xd6d7d1, teak=0xae7541,ivory=0xead9b4
 function plant(s:Studio,g:T.Group,x:number,y:number,z:number){
@@ -9,13 +12,58 @@ function plant(s:Studio,g:T.Group,x:number,y:number,z:number){
   s.put(g,grid(5,2,(t,v)=>{const w=.029*(v*2-1)*Math.sin(pi*t);return [x+t*k*Math.cos(a)-w*Math.sin(a),y+.119+t*.18+.055*Math.sin(t*pi)-Math.abs(w),z+t*k*Math.sin(a)+w*Math.cos(a)]}),s.leaf,i%2?0x6c8d39:0x417247)
  }
 }
-function keys(s:Studio,g:T.Group,x:number,z:number){
+const naturals=['C4','D4','E4','F4','G4','A4','B4','C5']
+const sharps=['C#4','D#4','','F#4','G#4','A#4']
+function keys(s:Studio,g:T.Group,x:number,z:number,playable=false){
  const y=.772
  s.box(g,s.steel,ink,x,y+.023,z,.522,.047,.238,.008)
  for(let i=0;i<15;i++){
   const x0=x-.218+i*.031
-  s.box(g,s.glaze,0xeeecdf,x0,y+.053,z-.049,.0295,.026,.124,.002)
-  if(i<14&&[0,1,3,4,5].includes(i%7))s.box(g,s.plain,ink,x0+.0155,y+.072,z-.019,.017,.022,.073,.002)
+  if(!playable||!naturals[i])s.box(g,s.glaze,0xeeecdf,x0,y+.053,z-.049,.0295,.026,.124,.002)
+  if(i<14&&[0,1,3,4,5].includes(i%7)&&(!playable||!sharps[i]))s.box(g,s.plain,ink,x0+.0155,y+.072,z-.019,.017,.022,.073,.002)
+ }
+ if(playable){
+  // The playable octave moves independently, but only needs two GPU submissions.
+  const bank=(keys:string[],sharp:boolean)=>{
+   const notes=keys.map((note,slot)=>({note,slot,depth:0})).filter(key=>key.note)
+   const geometry=sharp?new RoundedBoxGeometry(.017,.022,.073,1,.002):new RoundedBoxGeometry(.0295,.026,.124,1,.002)
+   const material=new T.MeshStandardMaterial(sharp?{color:ink,roughness:.68}:{color:0xeeecdf,roughness:.24,metalness:.03,side:T.DoubleSide})
+   const batch=new T.InstancedMesh(geometry,material,notes.length)
+   batch.name=sharp?'Keybed / sharps':'Keybed / naturals'
+   batch.receiveShadow=batch.castShadow=true
+   batch.instanceMatrix.setUsage(T.DynamicDrawUsage)
+   const transform=new T.Matrix4()
+   const place=(i:number)=>{
+    const {slot,depth}=notes[i]
+    batch.setMatrixAt(i,transform.makeTranslation(x-.218+(slot+(sharp?.5:0))*.031,y+(sharp?.072:.053)+depth,z-(sharp?.019:.049)))
+   }
+   for(let i=0;i<notes.length;i++)place(i)
+   batch.computeBoundingSphere()
+   batch.boundingSphere!.radius+=.01
+   g.add(batch)
+   return (dt:number)=>{
+    const decay=Math.exp(-dt*52)
+    let moved=false
+    for(let i=0;i<notes.length;i++){
+     const key=notes[i],target=s.notes.has(key.note)?-.009:0
+     if(key.depth===target)continue
+     const offset=(key.depth-target)*decay
+     key.depth=Math.abs(offset)<1e-6?target:target+offset
+     place(i)
+     moved=true
+    }
+    if(moved)batch.instanceMatrix.needsUpdate=true
+   }
+  }
+  const whites=bank(naturals,false),blacks=bank(sharps,true)
+  const LEDs=new T.MeshBasicMaterial({color:0xffd28a})
+  const light=new T.Mesh(new T.BoxGeometry(.09,.005,.009),LEDs)
+  light.position.set(x+.141,y+.055,z+.023);g.add(light)
+  s.updates.push((dt,state,t)=>{
+   light.visible=state.instrument
+   LEDs.color.set(s.notes.size?0xaefbd1:state.loop&&t%1.56<.19?0xff8c59:0xffd28a)
+   whites(dt);blacks(dt)
+  })
  }
  for(let i=0;i<7;i++){
   s.rod(g,s.steel,slate,[x-.199+i*.049,y+.047,z+.073],[x-.199+i*.049,y+.082,z+.073],.014)
@@ -56,14 +104,10 @@ function workstation(s:Studio){
  const display=group(lid,'Hinged display',0,.011,.118);display.rotation.x=.19
  s.box(display,s.silver,silver,0,.119,0,.379,.232,.011,.005)
  s.box(display,s.glaze,0x1e2b35,0,.117,-.006,.366,.213,.003)
- for(let i=0;i<4;i++){
-  s.box(display,s.steel,0x536059,.118,.183-i*.041,-.008,.109,.032,.002)
-  for(let j=0;j<6;j++){
-   const w=.011+s.rand()*.021
-   s.box(display,s.glow,[0x5ee9b8,0xd89941,0x688fc9,0x974a44][i],.041-.036*j,.183-i*.041,-.008,w,.003+s.rand()*.018,.002)
-  }
- }
- keys(s,g,2.967,-1.354);keys(s,g,1.734,-1.153)
+ musicReadout(s,display)
+ // Keep the rest of the seeded house/forest unchanged after retiring the 24 decorative meters.
+ for(let i=0;i<48;i++)s.rand()
+ keys(s,g,2.967,-1.354,true);keys(s,g,1.734,-1.153)
  s.target('keys','Instrument',[2.96,.83,-1.38],g,.244)
  const x0=2.151
  s.box(g,s.steel,slate,x0,.803,-1.376,.154,.067,.253,.008)
@@ -134,7 +178,8 @@ function lounge(s:Studio){
  }
  s.rod(chair,s.wood,teak,[-.37,.417,.297],[.37,.417,.297],.038)
  s.rod(chair,s.wood,teak,[-.37,.941,-.346],[.37,.941,-.346],.032)
- s.put(chair,grid(16,9,(a,b)=>[(b-.5)*.626,.422+.517*a*a-.167*Math.sin(a*pi)-.05*Math.sin(pi*b)*Math.sin(a*pi),.303-.648*Math.sin(a*pi*.5)]),s.cloth,0x2e514e)
+ const canvas=group(chair,'Canvas seat / load');seatLoad(s,canvas,'chair')
+ s.put(canvas,grid(16,9,(a,b)=>[(b-.5)*.626,.422+.517*a*a-.167*Math.sin(a*pi)-.05*Math.sin(pi*b)*Math.sin(a*pi),.303-.648*Math.sin(a*pi*.5)]),s.cloth,0x2e514e)
  s.shadow(chair,0,0,0,1.65,1.35)
  s.block('chair',2.711,.465,-3.919,.783,.93,.788)
  s.target('chair','Sling chair',[2.7,.688,-3.852],chair,.399,{x:2.733,y:1.079,z:-4.011,yaw:2.563,exitX:2.524,exitZ:-3.078})
@@ -142,6 +187,7 @@ function lounge(s:Studio){
 function hammock(s:Studio){
  const g=group(s.root,'R09 • woven sling',-3.019,0,-.879)
  const sling=s.mover('hammockCloth',0,.533,0,g)
+ seatLoad(s,sling,'hammock')
  const arc=(a:number,b:number):P=>{
   const x=2*a-1,z=2*b-1,r=Math.pow(Math.sin(pi*a),.54)
   return [x*1.694,.61*x*x+.151*z*z*r+.009*Math.sin(z*16*pi)*r,.475*z*r]

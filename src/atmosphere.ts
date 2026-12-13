@@ -1,4 +1,7 @@
 import * as T from 'three'
+import { optics } from './weather/optics'
+import { daylight } from './weather/daylight'
+import { creekLights } from './creek-lights'
 import { clockWrap, sampleLight, seedNoise, stormPulse, transitionWeather, weatherAt, windAt } from './weather/model'
 import type { Atmosphere,AtmosFrame,World } from './contracts'
 export { dayPresets,clockWrap,sampleLight,weatherAt } from './weather/model'
@@ -11,6 +14,10 @@ const fragment=`
  float field=n(p)*.55+n(p*2.1+3.1)*.30+n(p*4.3+6.2)*.15;
  float cover=smoothstep(.79-cloud*.55,.88-cloud*.47,field)*smoothstep(-.01,.16,d.y);
  float toward=max(0.,dot(d,normalize(sunDir)));vec3 haze=vec3(1.,.50,.22)*gold*pow(toward,9.)*.65;
+ // Far, thin cloud streaks pull the blue light toward the valley.
+ float streak=n(vec2(p.x*.32,p.y*1.3)+clock*.0019)*.6+n(vec2(p.x*.68,p.y*3.5))*.4;
+ float edge=pow(1.-h,6.)*(1.-cloud)*smoothstep(.0,.05,h);
+ c+=edge*mix(vec3(.011,.025,.057),vec3(.28,.195,.14),day)*smoothstep(.43,.78,streak);
  c+=haze;vec3 cloudTint=mix(vec3(.035,.049,.08),vec3(.53,.60,.67)+vec3(.34,.20,.06)*pow(toward,3.),day);
  c=mix(c,cloudTint,cover*(.43+.53*cloud));c+=vec3(1.,.82,.56)*smoothstep(.99945,.99997,toward)*day*(1.-cover);
  c+=vec3(.42,.55,.8)*flash*cover;gl_FragColor=vec4(c,1.);
@@ -20,6 +27,7 @@ const fragment=`
 const col=(value:number)=>new T.Color(value)
 export function createAtmosphere(scene:T.Scene,world:World,seed:number):Atmosphere{
  const group=new T.Group();group.name='Canopy • sky, shelter-aware rain, eave drips';scene.add(group)
+ const fireflies=creekLights(world,seed);group.add(fireflies.swarm)
  const origFog=scene.fog, origBg=scene.background,fog=new T.FogExp2(0x697784,.005);scene.fog=fog
  const bg=new T.Color(0x596e83);scene.background=bg
  const hemi=new T.HemisphereLight(0xa0c3f2,0x4b4631,1.1),sun=new T.DirectionalLight(0xffdaa9,2.75);sun.name='Valley daylight';sun.target.position.set(0,0,0)
@@ -27,8 +35,9 @@ export function createAtmosphere(scene:T.Scene,world:World,seed:number):Atmosphe
  group.add(hemi,sun,sun.target)
  const uniforms={topC:{value:col(0x456ca3)},horizonC:{value:col(0xc5cdd5)},sunDir:{value:new T.Vector3()},cloud:{value:.4},clock:{value:0},day:{value:0},gold:{value:0},flash:{value:0}}
  const sm=new T.ShaderMaterial({uniforms,side:T.BackSide,depthWrite:false,vertexShader:vertex,fragmentShader:fragment})
- const sky=new T.Mesh(new T.SphereGeometry(1,32,16),sm);sky.scale.setScalar(280);sky.frustumCulled=false;sky.renderOrder=-10000;group.add(sky)
- const darkTop=col(0x142138),blueTop=col(0x2e5d93),dayTop=col(0x80a9c6),darkH=col(0x29354b),blueH=col(0x6e8ba9),dayH=col(0xcecfc1),goldH=col(0xe4ac7e),stormC=col(0x7b8894),sunWarm=col(0xffb36d),sunNoon=col(0xfff1d5),moon=col(0x91abdf),soil=col(0x514b36),nightSoil=col(0x59514a),nightBounce=col(0x748baa),morningBounce=col(0xc4d9e5)
+ const sky=new T.Mesh(new T.SphereGeometry(1,32,16),sm);sky.scale.setScalar(280);sky.frustumCulled=false;sky.renderOrder=10000;group.add(sky)
+ const illuminate=daylight(uniforms,fog,sun,hemi)
+ const lightPaths=optics(group,world,sun,uniforms.sunDir.value,uniforms.clock)
  const cap=720,pos=new Float32Array(cap*6),seeded=Array.from({length:cap},(_,i)=>[seedNoise(seed+i*4),seedNoise(seed+i*4+1),seedNoise(seed+i*4+2),seedNoise(seed+i*4+3)])
  const geom=new T.BufferGeometry(),attr=new T.BufferAttribute(pos,3);attr.setUsage(T.DynamicDrawUsage);geom.setAttribute('position',attr)
  const rainMat=new T.LineBasicMaterial({color:0xb9cbd3,transparent:true,opacity:.38,depthWrite:false}),rain=new T.LineSegments(geom,rainMat);rain.frustumCulled=false;group.add(rain)
@@ -36,19 +45,27 @@ export function createAtmosphere(scene:T.Scene,world:World,seed:number):Atmosphe
  const drmat=new T.LineBasicMaterial({color:0xc7dce0,transparent:true,opacity:.38,depthWrite:false}),drips=new T.LineSegments(dripGeo,drmat);drips.frustumCulled=false;group.add(drips)
  // Place outlets on actual transitioning roof mask, independent of the flagship footprint.
  const outlets:{x:number,y:number,z:number}[]=[];for(let x=-12;x<=12;x+=.45){for(let z=-12;z<=12;z+=.4){const y=world.roof(x,z);if(y!==null&&y>-1.8&&y<16&&world.roof(x,z+.43)===null){outlets.push({x,y:y-.08,z:z+.32});break}}}
- let state=weatherAt('drying'),lastType='',first=true;const vec=new T.Vector3();let elapsedDrip=0, alive=true
+ let lastShadow=-Infinity,lastHour=-1
+ let state=weatherAt('drying'),lastType='',first=true;let elapsedDrip=0, alive=true
  const textured:{m:T.MeshStandardMaterial,rough:number,kind:string}[]=[]
  scene.traverse(obj=>{const mesh=obj as T.Mesh;if(!mesh.isMesh)return;const mats=Array.isArray(mesh.material)?mesh.material:[mesh.material];for(const m of mats){if(m instanceof T.MeshStandardMaterial&&m.userData.wettable&&!textured.some(e=>e.m===m))textured.push({m,rough:m.roughness,kind:String(m.userData.wettable)})}})
  function tick(f:AtmosFrame){if(!alive)return;const dt=Math.min(.25,Math.max(0,f.dt)),p=f.position,h=clockWrap(f.hour);if(first){state=weatherAt(f.weather);first=false}state=transitionWeather(state,f.weather,dt);const l=sampleLight(h),w=state
+ fireflies.update(f.elapsed,l.insect,w.rain,f.motion??1)
  const flare=f.weather==='storm'?stormPulse(f.elapsed,seed,f.noFlash):0
- sky.position.copy(p);uniforms.topC.value.copy(darkTop).lerp(blueTop,l.twilight).lerp(dayTop,l.sky).lerp(stormC,w.cloud*.34*l.sky)
- uniforms.horizonC.value.copy(darkH).lerp(blueH,l.twilight).lerp(dayH,l.sky).lerp(goldH,l.gold*l.twilight*(1-w.cloud*.5));bg.copy(uniforms.horizonC.value)
- vec.set(...l.direction).normalize();uniforms.sunDir.value.copy(vec);uniforms.day.value=l.sun;uniforms.gold.value=l.gold;uniforms.flash.value=flare;uniforms.cloud.value=w.cloud;uniforms.clock.value=f.elapsed
- if(l.e<-.10){vec.multiplyScalar(-1)}
- sun.position.copy(vec.multiplyScalar(34));sun.color.copy(moon).lerp(sunNoon,l.sun).lerp(sunWarm,l.gold*l.sun);sun.intensity=.12+l.sun*(2.95-w.cloud*2.25)+flare*2
- hemi.color.copy(nightBounce).lerp(morningBounce,l.twilight).lerp(uniforms.horizonC.value,.16*l.sky);hemi.groundColor.copy(nightSoil).lerp(soil,l.twilight);hemi.intensity=.57+1.03*l.twilight+flare*.8
- fog.color.copy(uniforms.horizonC.value);fog.density=.0029+w.fog*.010+.002*(1-l.twilight)
- if(lastType!==f.quality){sun.castShadow=f.quality!=='Low';lastType=f.quality}
+ sky.position.copy(p)
+ lightPaths.update(f,illuminate(h,w,flare))
+ bg.copy(uniforms.horizonC.value)
+ uniforms.flash.value=flare;uniforms.cloud.value=w.cloud
+ scene.userData.foliageMotion=Math.max(0,Math.min(1,f.motion??1))
+ uniforms.clock.value+=dt*scene.userData.foliageMotion
+ // Camera translation never changes this world-space light. Reuse the
+ // directional shadow across quiet frames, always refreshing during time scrub.
+ sun.shadow.autoUpdate=f.quality==='Cinematic'
+ if(f.quality!==lastType||Math.abs(lastHour-h)>.003||f.elapsed-lastShadow>=1/12||scene.userData.relight){
+  sun.castShadow=f.quality==='Balanced'||f.quality==='Cinematic'
+  sun.shadow.needsUpdate=true;lastShadow=f.elapsed;lastHour=h;lastType=f.quality
+ }
+ scene.userData.relight=false
  scene.userData.wind=w.wind;scene.userData.wetness=w.wet;scene.userData.shelteredWetness=w.insideWet;scene.userData.gust=windAt(p.x,p.z,f.elapsed,seed);
  const n=Math.floor((f.quality==='Cinematic'?cap:f.quality==='Low'?146:f.quality==='High Refresh'?240:440)*w.rain);rain.visible=n>0;geom.setDrawRange(0,n*2)
  const wx=windAt(p.x,p.z,f.elapsed,seed)*w.wind,anchorX=Math.round(p.x/4)*4,anchorZ=Math.round(p.z/4)*4
@@ -63,5 +80,5 @@ export function createAtmosphere(scene:T.Scene,world:World,seed:number):Atmosphe
  }dripGeo.setDrawRange(0,d*2);drips.visible=d>0;if(d)da.needsUpdate=true
  for(const {m,rough,kind} of textured)m.roughness=Math.max(.12,rough-(kind==='sheltered'?w.insideWet:w.wet)*.25)
  }
- return{tick,dispose(){if(!alive)return;alive=false;group.removeFromParent();if(scene.fog===fog)scene.fog=origFog;if(scene.background===bg)scene.background=origBg;for(const {m,rough} of textured)m.roughness=rough;sky.geometry.dispose();sm.dispose();geom.dispose();rainMat.dispose();dripGeo.dispose();drmat.dispose();sun.shadow.dispose();sun.dispose();hemi.dispose()}}
+ return{tick,dispose(){if(!alive)return;alive=false;fireflies.dispose();lightPaths.dispose();group.removeFromParent();if(scene.fog===fog)scene.fog=origFog;if(scene.background===bg)scene.background=origBg;for(const {m,rough} of textured)m.roughness=rough;sky.geometry.dispose();sm.dispose();geom.dispose();rainMat.dispose();dripGeo.dispose();drmat.dispose();sun.shadow.dispose();sun.dispose();hemi.dispose()}}
 }

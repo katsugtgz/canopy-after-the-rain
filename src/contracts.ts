@@ -11,18 +11,18 @@ export type World = {
   spawn:Pose,solids:Box[],ground(x:number,z:number,footY?:number):number|null,
   roof(x:number,z:number):number|null, targets:Target[],
   art:Partial<Record<ArtKey,Object3D>>, occluders?:Object3D[],
-  tick?(dt:number,state:GameState):void, dispose?():void
+  key?(note:string,on:boolean):void,tick?(dt:number,state:GameState):void, dispose?():void
 }
 export type GameState = {
-  fridgeOpen:boolean, doorOpen:boolean, insideLight:boolean, deckLight:boolean, fan:boolean,
-  hand:'empty'|'egg'|'mug', egg:'none'|'raw'|'cooked'|'burnt'|'served', eggProgress:number, heating:boolean,
-  kettle:'empty'|'filled'|'heating'|'hot', filtered:boolean, brew:'empty'|'pouring'|'ready', brewProgress:number,
+  fridgeOpen:boolean, doorOpen:boolean, insideLight:boolean, deckLight:boolean, fan:boolean, listen:number,
+  hand:'empty'|'egg'|'mug', egg:'none'|'raw'|'cooked'|'turning'|'overeasy'|'burnt'|'served', eggStyle:'sunny'|'over-easy', eggProgress:number, heating:boolean,
+  kettle:'empty'|'filled'|'heating'|'hot', kettleProgress:number, paper:boolean, filtered:boolean, brew:'empty'|'blooming'|'bloomed'|'pouring'|'ready', brewProgress:number,
   mug:'empty'|'full'|'drunk', mugPlace:'counter'|'carried'|'desk', instrument:boolean, loop:boolean,
   headphones:boolean, seat:'desk'|'hammock'|'chair'|null, notice:string, noticeAge:number,
 }
-export type AtmosFrame = {dt:number,elapsed:number,hour:number,weather:Weather,quality:Quality,noFlash:boolean,position:Vector3}
+export type AtmosFrame = {dt:number,elapsed:number,hour:number,weather:Weather,quality:Quality,noFlash:boolean,motion?:number,position:Vector3}
 export type Atmosphere = {tick(frame:AtmosFrame):void,dispose():void}
-export type AudioFrame = AtmosFrame & {yaw:number,sheltered:boolean,zoomVelocity:number,loop:boolean,headphones:boolean,fan:boolean,frying:boolean,brewing:boolean}
+export type AudioFrame = AtmosFrame & {yaw:number,sheltered:boolean,listen:number,zoomVelocity:number,loop:boolean,headphones:boolean,fan:boolean,frying:boolean,brewing:boolean}
 export type GameAudio = {
   unlock():Promise<void>,tick(frame:AudioFrame):void,footstep(side:number,surface:'wood'|'soil',position?:Vector3):void,
   event(name:string):void,note(note:string,on:boolean):void,setLoop(on:boolean):void,setMuted(on:boolean):void,

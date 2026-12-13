@@ -151,12 +151,14 @@ function joinery(s:Studio){
  s.box(slide,s.glass,0x4b4841,0,1.19,0,1.102,2.307,.018)
  for(const x of [-.532,.532])s.box(slide,s.wood,teak,x,1.183,.009,.055,2.35,.067,.009)
  for(const y of [.046,2.315])s.box(slide,s.wood,teak,0,y,0,1.106,.081,.063,.004)
- s.rod(slide,s.steel,0xb6a27b,[-.448,.844,.075],[-.448,1.22,.075],.014)
- for(const y of [.85,1.214])s.rod(slide,s.steel,0xa39374,[-.448,y,0],[-.448,y,.075],.011)
+ for(const side of [-1,1]){
+  s.rod(slide,s.steel,0xb6a27b,[-.448,.844,.075*side],[-.448,1.22,.075*side],.014)
+  for(const y of [.85,1.214])s.rod(slide,s.steel,0xa39374,[-.448,y,0],[-.448,y,.075*side],.011)
+ }
  s.block('door',-4.78,1.18,-3.497,1.102,2.36,.073)
- s.target('door','Pocket door',[-4.95,1.13,-3.441],slide,.45)
- const base=new T.Vector3(-4.95,1.13,-3.441)
- s.updates.push(()=>{const door=s.targets.find(t=>t.id==='door')!;door.position.x=base.x+(slide.position.x+4.78)*.68})
+ s.target('door','Pocket door',[-5.228,1.08,-3.422],slide,.45)
+ const doorTarget=s.targets[s.targets.length-1]
+ s.updates.push(()=>{doorTarget.position.set(-.448,1.08,.075);slide.localToWorld(doorTarget.position)})
  s.box(bay,s.wood,0x714627,-3.768,1.125,-3.398,.789,.047,.19,.006)
  s.ball(bay,s.wood,0xc77a43,[-3.73,1.655,-3.439],[.267,.17,.035],28)
  for(const t of [-1,0,1])s.ball(bay,s.plain,0x356652,[-3.73+.075*t,1.656,-3.402],[.03,.088,.006]).z=-.46*t
@@ -182,6 +184,14 @@ function electric(s:Studio){
   const x=inside?.59:2.48,z=inside?-5.19:-2.16,y=inside?2.522:2.436
   s.rod(g,s.steel,iron,[x,y,z],[x,top(z),z],.009)
   s.rod(g,s.steel,iron,[x,y-.02,z],[x,y+.07,z],.044)
+  // Flared bronze ribs throw a penumbra around the opal instead of a naked bulb.
+  for(const r of [.158,.215]){
+   s.ring(g,s.steel,0xaa7542,x,y-(r-.068),z,r,.006,20)
+  }
+  for(let i=0;i<12;i++){
+   const angle=i*tau/12,a=Math.cos(angle),b=Math.sin(angle)
+   s.rod(g,s.steel,0x966844,[x+.031*a,y+.032,z+.031*b],[x+.215*a,y-.147,z+.215*b],.004,.006,5)
+  }
   const opal=matLamp(inside)
   const bulb=new T.Mesh(new T.SphereGeometry(.119,26,14),opal);bulb.position.set(x,y-.12,z);g.add(bulb)
   const lamp=new T.PointLight(inside?0xffcf98:0xffbf7d,0,6.9,2)
@@ -190,7 +200,14 @@ function electric(s:Studio){
   s.updates.push(()=>{opal.emissiveIntensity=.02+lamp.intensity*.49})
   const X=inside?-3.268:-.727,Z=inside?-3.485:-.049
   s.box(g,s.glaze,0xc8bfae,X,1.29,Z,.092,.139,.043,.009)
-  s.box(g,s.steel,0x454039,X,1.29,Z+.029,.049,.067,.012,.004)
+  const rocker=group(g,inside?'Kitchen rocker':'Deck rocker',X,1.29,Z+.031)
+  s.box(rocker,s.steel,0x454039,0,0,0,.049,.067,.016,.004)
+  s.box(rocker,s.steel,0xe5bf73,0,.019,.0085,.023,.003,.002)
+  for(const sign of [-1,1])s.rod(g,s.steel,zinc,[X,1.29+sign*.053,Z+.019],[X,1.29+sign*.053,Z+.023],.004,.004,6)
+  s.updates.push((dt,state)=>{
+   const light=inside?state.insideLight:state.deckLight
+   rocker.rotation.x+=((light?-.19:.19)-rocker.rotation.x)*(1-Math.exp(-dt*32))
+  })
   s.target(inside?'insideLight':'deckLight',inside?'Kitchen lamp':'Deck lamp',[X,1.29,Z+.041],bulb,.23)
  }
 }

@@ -23,6 +23,20 @@ export function ground(x:number,z:number,nearY=0){
  return terrainY(x,z)
 }
 export function land(s:Studio){
+ // The far side of the valley used to converge to one solid fog colour.
+ // Keep ridges cooler than the open sky and collect mist on the valley floor.
+ s.mud.customProgramCacheKey=()=>'valley-aerial-perspective-1'
+ s.mud.onBeforeCompile=shader=>{
+  shader.vertexShader='varying float vHill;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+    '#include <begin_vertex>\n vHill=(modelMatrix*vec4(transformed,1.)).y;')
+  shader.fragmentShader='varying float vHill;\n'+shader.fragmentShader.replace('#include <fog_fragment>',`
+   #include <fog_fragment>
+   #ifdef USE_FOG
+    float ridge=smoothstep(26.,94.,vFogDepth)*(1.-smoothstep(94.,250.,vFogDepth));
+    float height=smoothstep(-10.,18.,vHill);
+    gl_FragColor.rgb*=1.+ridge*(.055-.30*height);
+   #endif`)
+ }
  const lawn=group(s.root,'Night earth • cut trail')
  const seed=s.rand
  // Equal spacing around the playable area, then smooth expansion to wooded ridges.
@@ -86,9 +100,19 @@ export function flex(s:Studio,geometry:T.BufferGeometry,weights:number[],name:st
   }
  }
  const mesh=new T.Mesh(geometry,m);mesh.name=name;mesh.customDepthMaterial=depth;mesh.castShadow=!grass;mesh.receiveShadow=true
- mesh.onBeforeRender=(_r,_scene,camera)=>{if(grass&&camera.position.y<-.25)foot.value.lerp(new T.Vector2(camera.position.x,camera.position.z),.24);else foot.value.set(1e3,1e3)}
+ geometry.computeBoundingSphere()
+ if(geometry.boundingSphere)geometry.boundingSphere.radius+=grass?.65:.5
+ if(grass){
+  const step=new T.Vector2()
+  mesh.onBeforeRender=(_r,_scene,camera)=>{
+   if(camera.position.y>=-.25){foot.value.set(1e3,1e3);return}
+   step.set(camera.position.x,camera.position.z)
+   if(foot.value.distanceToSquared(step)>2.25)foot.value.copy(step)
+   else foot.value.lerp(step,.24)
+  }
+ }
  s.root.add(mesh)
- s.updates.push((_dt,_state,t)=>{time.value=t;wind.value=s.scene.userData.wind??.43})
+ s.updates.push((_dt,_state,t)=>{time.value=t;wind.value=(s.scene.userData.wind??.43)*(s.scene.userData.foliageMotion??1)})
  return mesh
 }
 export class Surface{
@@ -101,12 +125,13 @@ export class Surface{
  }
 }
 function meadow(s:Studio){
- const mesh=new Surface()
+ const patches=Array.from({length:4},()=>new Surface())
  for(let i=0;i<4600;i++){
   const x=s.rand()*22-11,z=s.rand()*13+.13
   if(abs(x-path(z))<.81||z<4.5&&abs(x)<1.04||z>4.02&&z<5.6&&x<0&&x> -5)continue
   const w=.64+.36*sin(x*1.31+z*.56)*cos(z*.61), height=(.13+s.rand()*.58)*w
   if(s.rand()>w)continue
+  const mesh=patches[Math.floor((x+11)/11)+(z>=5?2:0)]
   const c=new T.Color([0x8c9836,0x686e2f,0x9d993f,0x5c782e,0xac9c52][i%5])
   for(let j=0;j<6;j++){
    const X=x+s.rand()*.33-.12,Z=z+s.rand()*.33-.12,y=terrainY(X,Z)-.053,a=s.rand()*tau,t=height*(.6+s.rand()*.5),r=.009+.015*s.rand(),b=t*(.19+s.rand()*.59),dx=cos(a),dz=sin(a)
@@ -119,5 +144,5 @@ function meadow(s:Studio){
    }
   }
  }
- flex(s,mesh.geometry(),mesh.weight,'Sunbreak • bending lemongrass',true)
+ patches.forEach((mesh,i)=>flex(s,mesh.geometry(),mesh.weight,'Sunbreak • bending lemongrass '+i,true))
 }

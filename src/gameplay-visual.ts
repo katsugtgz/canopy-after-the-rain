@@ -28,15 +28,17 @@ export class GameplayVisual {
   this.group.add(this.transfer,...this.fragments)
   this.group.visible=false;this.carry.visible=false
  }
- tick(dt:number,state:GameState,zoom:number,motion:number){
+ tick(dt:number,state:GameState,zoom:number,motion:number,aspect=1.6,fov=68,lean=0){
   if(this.lastHand==='egg'&&state.hand==='empty'&&this.lastEgg==='none'&&state.egg==='raw'&&this.pan&&motion>0){
    this.egg.getWorldPosition(this.from)
    this.to.copy(this.pan.position);this.to.y+=.015;this.crack=.53
   }else if(this.lastHand!=='mug'||state.hand!=='mug')this.sip=0
   this.lastHand=state.hand;this.lastEgg=state.egg
   // Keep objects in the same unintrusive part of the frame even with a long lens.
-  const xScale=1/Math.max(1,zoom*.96)
-  this.carry.position.set(localCarry.x*xScale,localCarry.y*xScale,localCarry.z)
+  const half=.69*Math.tan(fov*Math.PI/360),width=half*aspect
+  const xScale=Math.min(1/Math.max(1,zoom*.96),width*1.75,half*2.1)
+  const sway=lean*.012*xScale
+  this.carry.position.set(Math.min(.29/zoom,width*.57)+sway,-Math.min(.27/zoom,half*.605),localCarry.z)
   this.egg.scale.set(.79*xScale,1.22*xScale,.83*xScale);this.carry.visible=state.hand==='egg';this.carry.quaternion.identity()
   if(this.crack>0){
    this.crack-=dt;const p=Math.max(0,1-this.crack/.53)
@@ -52,7 +54,7 @@ export class GameplayVisual {
   this.group.visible=this.crack>0
   if(this.sip>0)this.sip=Math.max(0,this.sip-dt)
   // Camera-relative state, never a movement or collision offset.
-  return {cracking:this.crack>0,carryScale:xScale,sipping:Math.sin((this.sip/.48)*Math.PI)*motion}
+  return {cracking:this.crack>0,carryScale:xScale,mugX:Math.min(.32/zoom,width*.59)+sway,mugY:-Math.min(.30/zoom,half*.64),sipping:Math.sin((this.sip/.48)*Math.PI)*motion}
  }
  sipStarted(motion:number){if(motion>0)this.sip=.48}
 }
