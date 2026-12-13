@@ -1,0 +1,44 @@
+README.md
+  h_cc1f32aec57e6b 1,11-12,15-20,23
+package-lock.json
+  h_cc1f32aec57e6b 3,9
+package.json
+  h_cc1f32aec57e6b 3
+src/actions.ts
+  h_cc1f32aec57e6b 4,36,44,71-74,94
+src/audio.ts
+  h_cc1f32aec57e6b 13,42-55
+src/contracts.ts
+  h_cc1f32aec57e6b 17,25
+src/field.css
+  h_cc1f32aec57e6b 114-135
+src/guide.ts
+  h_cc1f32aec57e6b 2,40,42
+src/kitchen-coffee.ts
+  h_cc1f32aec57e6b 5,50-51,53
+src/kitchen-egg.ts
+  h_cc1f32aec57e6b 4
+src/main.tsx
+  h_cc1f32aec57e6b 40-45,113,144-145,147,175,230,233
+src/reach.ts
+  h_cc1f32aec57e6b 1-73
+src/runtime.ts
+  h_cc1f32aec57e6b 9-10,16,36,82-85,154,172,178,255-256,259,320,322,388,399-401,412-415,429-432,437-453,455-460,549,572,575,577,582-585,592
+src/station-cue.ts
+  h_cc1f32aec57e6b 1-31
+test/feedback.test.ts
+  h_cc1f32aec57e6b 1-46
+test/reach.test.ts
+  h_cc1f32aec57e6b 1-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c357a7e4d7a3eb801c0b849811d739e90a6564a6",
+  "prompts": {},
+  "humans": {
+    "h_cc1f32aec57e6b": {
+      "author": "Muhammad Naufal Mahdi <053792227@ecampus.ut.ac.id>"
+    }
+  }
+}
