@@ -1,10 +1,12 @@
+import { coffeePrompt, useCoffee, heatCoffee } from './kitchen-coffee'
+import { eggPrompt, useEgg, heatEgg } from './kitchen-egg'
 import type { GameState, TargetId } from './contracts'
-export const defaultState=():GameState=>({fridgeOpen:false,doorOpen:false,insideLight:false,deckLight:true,fan:false,hand:'empty',egg:'none',eggProgress:0,heating:false,kettle:'empty',filtered:false,brew:'empty',brewProgress:0,mug:'empty',mugPlace:'counter',instrument:false,loop:false,headphones:false,seat:null,notice:'',noticeAge:0})
+export const defaultState=():GameState=>({fridgeOpen:false,doorOpen:false,insideLight:false,deckLight:true,fan:false,listen:0,hand:'empty',egg:'none',eggStyle:'sunny',eggProgress:0,heating:false,kettle:'empty',kettleProgress:0,paper:false,filtered:false,brew:'empty',brewProgress:0,mug:'empty',mugPlace:'counter',instrument:false,loop:false,headphones:false,seat:null,notice:'',noticeAge:0})
 const SEATED_CONTROLS=new Set<TargetId>(['keys','loop','headphones','mug'])
 export class Actions{
  readonly state=defaultState()
- private kettleTime=0
- private brewTime=0
+ private readonly voice=(text:string,sound?:string)=>this.say(text,sound)
+ private readonly serveCoffee=()=>this.pour()
  private lastAct=-Infinity
  private since=0
  constructor(private readonly onEvent?:(type:string)=>void){}
@@ -17,13 +19,9 @@ export class Actions{
   switch(id) {
    case 'fridge':return s.fridgeOpen?'Close refrigerator':'Open refrigerator'
    case 'egg':return s.fridgeOpen?'Take an egg':''
-   case 'pan':return s.hand==='egg'?'Crack egg into pan':'Inspect pan'
+   case 'pan':case 'plate':return eggPrompt(s,id)
    case 'stove':return s.heating?'Switch cooktop off':'Switch cooktop on'
-   case 'plate':return s.egg==='served'?'Clear plate for another breakfast':'Serve egg'
-   case 'tap':return 'Fill kettle at tap'
-   case 'kettle':return s.kettle==='filled'?'Heat kettle':s.kettle==='hot'?'Check hot kettle':'Check kettle'
-   case 'filter':return s.filtered?'Check filter':'Set paper and grounds'
-   case 'brewer':return s.brew==='ready'?'Pour coffee into mug':s.brew==='pouring'?'Check brewing coffee':'Pour kettle over filter'
+   case 'tap':case 'kettle':case 'filter':case 'brewer':return coffeePrompt(s,id)
    case 'mug':return s.hand==='mug'?'Set mug down':s.mugPlace==='desk'?'Take mug from desk':s.brew==='ready'&&s.mug!=='full'?'Pour into mug':'Take mug'
    case 'desk':return s.hand==='mug'?'Put mug on desk':'Sit at music desk'
    case 'keys':return s.instrument?'Power instrument off':'Power instrument on'
@@ -35,7 +33,7 @@ export class Actions{
    case 'deckLight':return s.deckLight?'Switch deck light off':'Switch deck light on'
    case 'door':return s.doorOpen?'Close sliding panel':'Open sliding panel'
    case 'fan':return s.fan?'Switch fan off':'Switch fan on'
-   case 'rail':return 'Listen to the valley'
+   case 'rail':return s.listen?'Return to the room mix':'Listen to the valley'
   }
  }
  action(id:TargetId,accepted=true){
@@ -43,39 +41,21 @@ export class Actions{
   this.lastAct=this.since
   if(!accepted){this.say('There is not enough room.');return false}
   const s=this.state
+  if(id!=='rail')s.listen=0
   switch(id){
    case 'fridge':s.fridgeOpen=!s.fridgeOpen;this.say(s.fridgeOpen?'Cool light spills onto the floor.':'Refrigerator closed.','fridge');break
    case 'egg':
     if(!s.fridgeOpen||s.hand!=='empty'||s.egg!=='none'){this.say(s.fridgeOpen?'Free your hand and clear the pan first.':'Open the refrigerator first.');return false}
     s.hand='egg';this.say('Egg in hand.','take');break
-   case 'pan':
-    if(s.hand!=='egg'||s.egg!=='none'){this.say(s.egg==='raw'?'The egg is starting to set.':'A shallow black pan, still warm.');return false}
-    s.hand='empty';s.egg='raw';s.eggProgress=0;this.say('Egg cracked into the pan.','crack');break
+   case 'pan':case 'plate':return useEgg(s,id,this.voice)
    case 'stove':s.heating=!s.heating;this.say(s.heating?'Cooktop warm.':'Cooktop off.','switch');break
-   case 'plate':
-    if(s.egg==='served'){s.egg='none';s.eggProgress=0;s.heating=false;this.say('Clean plate, ready for another breakfast.','place');break}
-    if(s.egg!=='cooked'&&s.egg!=='burnt'){this.say('Let the egg set before serving.');return false}
-    s.egg='served';s.heating=false;this.say('Breakfast is ready.','place');break
-   case 'tap':
-    if(s.kettle!=='empty'){this.say('The kettle already has water.');return false}
-    s.kettle='filled';this.say('Kettle filled.','water');break
-   case 'kettle':
-    if(s.kettle!=='filled'){this.say(s.kettle==='hot'?'Water ready for the brewer.':s.kettle==='heating'?'The water is heating.':'Fill the kettle at the tap.');return false}
-    s.kettle='heating';this.kettleTime=0;this.say('Kettle switched on.','switch');break
-   case 'filter':
-    if(s.filtered){this.say('The grounds are ready.');return false}
-    s.filtered=true;this.say('Filter and grounds in place.','paper');break
-   case 'brewer':
-    if(s.brew==='ready')return this.pour()
-    if(s.brew==='pouring'){this.say('Coffee is dripping through.');return false}
-    if(s.kettle!=='hot'||!s.filtered){this.say('Prepare hot water and a filter first.');return false}
-    s.brew='pouring';s.brewProgress=0;this.brewTime=0;s.kettle='empty';s.filtered=false;this.say('Pouring water over the grounds.','pour');break
+   case 'tap':case 'kettle':case 'filter':case 'brewer':return useCoffee(s,id,this.voice,this.serveCoffee)
    case 'mug':
     if(s.mugPlace==='desk')return this.mugAtDesk()
     if(s.hand==='mug'){s.hand='empty';s.mugPlace='counter';this.say('Mug rests on the counter.','place');break}
     if(s.brew==='ready'&&s.mug!=='full')return this.pour()
     if(s.hand!=='empty'){this.say('Your hands are full.');return false}
-    s.hand='mug';s.mugPlace='carried';this.say(s.mug==='full'?'Warm mug. Press F to sip.':'Mug in hand.','take');break
+    s.hand='mug';s.mugPlace='carried';this.say(s.mug==='full'?'Warm mug in hand. Take a sip.':'Mug in hand.','take');break
    case 'desk':
     if(s.hand==='mug'){s.hand='empty';s.mugPlace='desk';this.say('Mug rests on the music desk.','place');break}
     s.seat='desk';this.say('Instrument and looper within reach.','sit');break
@@ -83,23 +63,26 @@ export class Actions{
     s.instrument=!s.instrument;if(!s.instrument)s.loop=false;this.say(s.instrument?'Keys on. Play A S D F G H J K.':'Keys powered off.','switch');break
    case 'loop':s.instrument=true;s.loop=!s.loop;this.say(s.loop?'An original four-bar phrase begins.':'Loop stopped.','switch');break
    case 'headphones':s.headphones=!s.headphones;this.say(s.headphones?'Headphones on.':'Back to the room mix.','switch');break
-   case 'hammock':case 'chair':s.seat=id;this.say('Rest a moment. Press E or Escape to stand.','sit');break
+   case 'hammock':case 'chair':s.seat=id;this.say('Rest a moment. Stand whenever you are ready.','sit');break
    case 'insideLight':s.insideLight=!s.insideLight;this.say(s.insideLight?'Kitchen light on.':'Kitchen light off.','switch');break
    case 'deckLight':s.deckLight=!s.deckLight;this.say(s.deckLight?'Deck lamp on.':'Deck lamp off.','switch');break
    case 'door':s.doorOpen=!s.doorOpen;this.say(s.doorOpen?'Sliding panel open.':'Sliding panel closed.','door');break
    case 'fan':s.fan=!s.fan;this.say(s.fan?'Fan turning.':'Fan coasting down.','switch');break
-   case 'rail':this.say('Listen. The canopy is still dripping.');break
+   case 'rail':
+    s.listen=s.listen?0:8
+    this.say(s.listen?'Listen for the rustle across the valley.':'Back to the room mix.')
+    break
   }
   return true
  }
  private pour(){
   const s=this.state
   if(s.mugPlace==='desk'||s.mug==='full'){this.say(s.mugPlace==='desk'?'Bring the mug back from the desk.':'The mug is still full.');return false}
-  s.mug='full';s.brew='empty';s.brewProgress=0;this.say('Fresh coffee fills the mug.','pour');return true
+  s.mug='full';s.paper=false;s.filtered=false;s.brew='empty';s.brewProgress=0;this.say('Fresh coffee fills the mug.','pour');return true
  }
  mugAtDesk(){
   if(this.state.mugPlace!=='desk'||this.state.hand!=='empty')return false
-  this.state.mugPlace='carried';this.state.hand='mug';this.say(this.state.mug==='full'?'Warm mug. Press F to sip.':'Mug in hand.','take');return true
+  this.state.mugPlace='carried';this.state.hand='mug';this.say(this.state.mug==='full'?'Warm mug in hand. Take a sip.':'Mug in hand.','take');return true
  }
  sip(){
   if(this.state.hand!=='mug'||this.state.mug!=='full')return false
@@ -108,19 +91,8 @@ export class Actions{
  stand(){if(!this.state.seat)return false;this.state.seat=null;this.say('Back on your feet.','stand');return true}
  tick(dt:number){
   const s=this.state
-  this.since+=dt;s.noticeAge=Math.max(0,s.noticeAge-dt)
-  if(s.heating&&(s.egg==='raw'||s.egg==='cooked')) {
-   s.eggProgress+=dt/20
-   if(s.egg==='raw'&&s.eggProgress>=1){s.egg='cooked';this.say('The egg is set. Serve it when ready.','cooked')}
-   if(s.eggProgress>=1.6){s.egg='burnt';s.heating=false;this.say('Cooktop protection switched off the heat.','switch')}
-  }
-  if(s.kettle==='heating'){
-   this.kettleTime+=dt
-   if(this.kettleTime>=7){s.kettle='hot';this.say('Kettle clicks off. Water is ready.','kettle')}
-  }
-  if(s.brew==='pouring'){
-   this.brewTime+=dt;s.brewProgress=Math.min(1,this.brewTime/4.8)
-   if(s.brewProgress>=1){s.brew='ready';this.say('Coffee is ready in the carafe.','brewed')}
-  }
+  this.since+=dt;s.listen=Math.max(0,s.listen-dt);s.noticeAge=Math.max(0,s.noticeAge-dt)
+  heatEgg(s,dt,this.voice)
+  heatCoffee(s,dt,this.voice)
  }
 }

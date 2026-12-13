@@ -10,7 +10,7 @@ test('blocked egg, two breakfast cycles and an unattended cook are bounded',()=>
 })
 test('coffee waits for water/filter, persists at desk, and only one mug is ever carried',()=>{
  const a=new Actions(), step=()=>a.tick(.2)
- expect(a.action('brewer')).toBe(false);step();a.action('tap');step();a.action('kettle');a.tick(7.1);a.action('filter');step();a.action('brewer')
+ expect(a.action('brewer')).toBe(false);step();a.action('tap');step();a.action('kettle');a.tick(7.1);a.action('filter');step();a.action('filter');step();a.action('brewer');a.tick(3.1);a.action('brewer')
  expect(a.state.brew).toBe('pouring');a.tick(5);a.action('mug');step();a.action('mug');a.tick(.3)
  expect(a.state.hand).toBe('mug');a.action('desk');expect(a.state.mugPlace).toBe('desk');expect(a.state.hand).toBe('empty')
  expect(a.mugAtDesk()).toBe(true);expect(a.mugAtDesk()).toBe(false);expect(a.sip()).toBe(true);expect(a.sip()).toBe(false)

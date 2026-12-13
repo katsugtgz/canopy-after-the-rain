@@ -15,6 +15,7 @@ export function buildWorld(scene:T.Scene,seed=39641):World{
  return {
   art:s.art,solids:s.solids,targets:s.targets,ground,roof,
   spawn:{x:-1.8,y:0,z:-3.2,yaw:-2.141,pitch:-.127},
+  key(note,on){if(on)s.notes.add(note);else s.notes.delete(note)},
   tick(dt,state){time+=dt;for(const update of s.updates)update(dt,state,time)},
   dispose(){
    const depths=new Set<T.Material>()

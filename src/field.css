@@ -1,0 +1,135 @@
+.route,.hints,.notice,.instrument,.dock,.touch-controls,.world-stamp,.prompt,.sip{
+ --bronze:#dfc18b;--grass:#cddfaa;--glass:#10211fe6;
+}
+.route,.hints,.notice,.instrument,.dock,.touch-controls,.world-stamp,.prompt,.sip{user-select:none;-webkit-user-select:none}
+.world-stamp,.notice,.hints,.stick,.trail-dot,.reticle{pointer-events:none}
+.route{position:absolute;z-index:3;top:max(16px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));max-width:calc(100% - 32px);display:flex;align-items:center;gap:.65em;background:var(--glass);border:1px solid #ebe6ba33;border-radius:15px;padding:6px 7px 6px 11px;box-shadow:0 9px 28px #010c182b}
+.route svg{width:32px;flex:none;fill:var(--bronze)}
+.route svg circle{fill:none;stroke:#e5d8917d}
+.route strong{display:block;font-size:.92em;font-weight:500;line-height:1.35}
+.route small,.trail-list small{display:block;font-size:.8em;color:var(--bronze)}
+.route progress{display:block;width:100%;height:5px;margin-top:.3em;accent-color:var(--grass)}
+.route .end-trail{border:0;background:none;color:#f8eedb;font-size:1.25em;padding:.15em .5em;min-height:38px}
+.trail-dot{position:absolute;transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;border:1px solid #fff6bf;box-shadow:0 0 0 3px #35250d77,inset 0 0 8px #110f07aa;background:#ffd3893b}
+.trail-list{display:grid;gap:7px}
+.trail-list button{display:flex;gap:1em;align-items:center;background:#172f2daa}
+.trail-list button:hover,.trail-list button[aria-pressed=true]{background:#2b4039;border-color:#dac391}
+.trail-list small{color:#bdc8bb}
+.trail-list .ordinal{font:1.35em Georgia,serif;color:#e5cb95;letter-spacing:-.04em}
+.stop{margin:12px 8px 0 0}
+.stick{position:absolute;width:90px;height:90px;transform:translate(-50%,-50%);border:1px solid #fff3c582;background:#09171455;border-radius:50%;display:grid;place-items:center}
+.stick i{border-radius:50%;background:#fae7bebb;width:28px;height:28px;box-shadow:0 0 0 3px #1a2b2866}
+.hints,.notice{background:var(--glass);border-radius:9px;padding:.55em .85em;font-size:.83em;line-height:1.45;text-shadow:none;text-align:center;max-width:95%;white-space:normal}
+.hints{flex-wrap:wrap;justify-content:center;width:max-content;gap:.1em .88em}
+.hints span{white-space:nowrap}
+.prompt{white-space:normal;width:max-content;max-width:90%;min-height:40px}
+.sip{position:absolute;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));background:var(--glass);color:var(--bronze)}
+.route~.sip{top:max(88px,calc(env(safe-area-inset-top) + 75px))}
+.dock button[aria-pressed=true]{background:#42533d;color:#f2dfb0}
+.touch-controls{position:absolute;display:flex;gap:5px;right:max(14px,env(safe-area-inset-right));top:calc(50% - 60px);bottom:auto;flex-direction:column}
+.touch-controls button,[data-controls=touch] :is(.dock button,.prompt,.icon,.end-trail,.sip){min-width:44px;min-height:44px;justify-content:center}
+.touch-controls button{padding:.4em;text-align:center;font-size:1.25em;background:#13211fbd}
+[data-controls=touch] .prompt{font-size:1em}
+[data-controls=touch] .prompt kbd{background:#e3c98c;color:#1a2720}
+[data-controls=touch] .entry button{min-height:44px}
+[data-desk] .notice{bottom:calc(130px + env(safe-area-inset-bottom));max-width:84%;line-height:1.22}
+@media(max-width:540px){
+ .dock button{padding:.68em}
+ .dock button:is([aria-label=Weather],[aria-label="Field guide"]) span{display:none}
+ .dock button[aria-label=Time]{padding-inline:.45em}
+ .dock button[aria-label=Time] svg{display:none}
+ .route{top:max(9px,env(safe-area-inset-top));font-size:.93em}
+ .instrument{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;min-width:87%}
+ .instrument .pads{grid-row:1;grid-column:1/-1;display:grid;grid-template-columns:repeat(8,1fr)}
+ .instrument button{padding:.25em;text-align:center;font-size:1.12em;min-height:38px}
+ [data-desk] .notice{bottom:calc(173px + env(safe-area-inset-bottom))}
+ .hints{bottom:calc(84px + env(safe-area-inset-bottom));gap:.15em .7em;font-size:clamp(10px,.78em,13px)}
+ [data-controls=touch] .prompt{max-width:calc(100% - 128px)}
+}
+@media(max-height:500px){
+ .dock{bottom:max(7px,env(safe-area-inset-bottom))}
+ .entry h1{font-size:clamp(42px,13vh,64px)}
+ .entry .wordmark{margin-bottom:.6em}
+ .route{top:max(8px,env(safe-area-inset-top))}
+ .notice,.hints{bottom:calc(66px + env(safe-area-inset-bottom));width:max-content;max-width:90%;font-size:.81em}
+ .instrument{bottom:calc(66px + env(safe-area-inset-bottom));font-size:.86em}
+ [data-desk] .notice{top:max(14px,env(safe-area-inset-top));bottom:auto}
+ [data-desk] .route~.notice{left:auto;right:10px;transform:none;max-width:42%}
+ [data-desk] .world-stamp{display:none}
+ [data-desk] .prompt{top:23%}
+}
+@media(max-height:350px){
+ .entry p,.edition{display:none}
+ .hints,.notice{top:10px;bottom:auto;left:auto;right:14px;transform:none;max-width:65%}
+ .route~.notice,.route~.hints{max-width:39%}
+ .route{max-width:49%}
+ .prompt{top:calc(50% + 12px)}
+}
+@media(max-width:330px){.dock button[aria-label=Time] svg{display:block}.dock button[aria-label=Time] span{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ .prompt,.route{animation:appear .18s ease-out both}
+ @keyframes appear{from{opacity:0}to{opacity:1}}
+}
+
+.pads button[data-playing=true]{transform:translateY(2px);background:#ecd18d;box-shadow:inset 0 4px 3px #3a26085e}
+.pads button:disabled{opacity:.7;cursor:default}
+@media(max-width:540px){.instrument button{white-space:normal;line-height:1.14}}
+
+/* Compact cabin controls: a predictable place for walking, scenes and gear. */
+.dock{gap:2px;padding:4px;border-color:#d0e0e444;background:#121d2ce8;border-radius:16px}
+.dock button{min-width:42px;min-height:42px;justify-content:center;border-radius:10px}
+.dock button:is([aria-label=Time],[aria-label=Weather]){font-variant-numeric:tabular-nums}
+.dock button[aria-label=Settings]{margin-left:4px}
+.dock button[aria-label="Pause menu"]{background:#304055}
+.dock button[aria-label="Pause menu"]:hover{background:#3e5369}
+.camera-control{position:absolute;z-index:3;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));display:flex;align-items:flex-end;flex-direction:column;gap:4px;text-align:right}
+.camera-control button{display:flex;align-items:center;gap:.4em;min-height:42px;background:#142234e8;border-color:#d0e0e453}
+.camera-control button:hover{background:#283d54}
+.camera-control small{border-radius:5px;background:#111b28e0;padding:.07em .5em;line-height:1.45}
+.camera-control~.sip{top:max(94px,calc(env(safe-area-inset-top) + 78px))}
+[data-controls=keys] .route{max-width:calc(100% - 172px)}
+.scene-picks{display:grid;gap:6px;margin:0 0 1.2rem}
+.scene-picks button{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:baseline;gap:.1em .6em;min-height:44px;background:#223149;border-color:#a4bac041}
+.scene-picks button[aria-pressed=true]{background:#314967;border-color:#aebee1}
+.scene-picks button[data-scene=rays]:hover{border-color:#edd1a3}
+.scene-picks button small{color:#d0dae7}
+.panel{background:#14212cee;border-color:#c9d9e14f}
+.panel h2{letter-spacing:-.045em}
+.panel .dismiss{min-width:42px;min-height:42px}
+@media(max-width:540px){
+ .dock .dock-pause,.dock .dock-weather{display:none}
+ .dock button{min-width:44px;min-height:44px;padding:.45em}
+ .dock button[aria-label=Settings]{margin-left:0}
+ .camera-control{right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top))}
+ .camera-control small{font-size:.75em;max-width:135px}
+ .camera-control~.sip{top:max(83px,calc(env(safe-area-inset-top) + 78px))}
+}
+@media(max-width:330px){.dock .dock-time{display:none}}
+@media(max-height:350px){
+ [data-controls=keys] .camera-control{right:max(7px,env(safe-area-inset-right));top:calc(73% - 30px)}
+ [data-controls=keys] .route{max-width:49%}
+ [data-controls=keys] .camera-control~.sip{top:max(42px,env(safe-area-inset-top))}
+}
+.camera-button svg{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}.camera-button span{white-space:nowrap}
+
+/* The hand and the center sight are different actions. Keep the cursor label
+   lightweight and transparent to input, even when it overlaps the guide. */
+.hand-label{pointer-events:none;user-select:none;position:absolute;z-index:2;
+ left:clamp(min(11em,50%),var(--hand-x),max(50%,100% - 11em));
+ top:clamp(6.8em,calc(var(--hand-y) - 17px),100% - 5.6em);
+ transform:translate(-50%,-100%);display:flex;align-items:center;gap:.55em;
+ max-width:min(21em,94%);width:max-content;padding:.54em .8em;border-radius:11px;
+ font-size:.89em;line-height:1.35;color:#f7f0de;background:#101f2af2;border:1px solid #efd6a171;
+ box-shadow:0 4px 20px #08172338}
+.hand-label svg{width:1.14em;height:1.14em;flex:none;fill:none;stroke:#f8d799;stroke-width:1.65;stroke-linecap:round}
+.action-readout{display:grid;--cue-color:#d7e8af;line-height:1.34}
+.action-readout[data-warning]{--cue-color:#ffb178}
+.action-readout small{margin-top:.21em;color:var(--cue-color);font-size:.9em;font-variant-numeric:tabular-nums}
+.action-readout i{display:block;height:3px;border-radius:3px}
+.action-readout>i{margin-top:.37em;background:#e1f7ff38;overflow:hidden}
+.action-readout>i i{background:var(--cue-color);transform-origin:left}
+@media(prefers-reduced-motion:no-preference){
+ .hand-label{animation:appear .12s ease-out both}
+ .action-readout>i i{transition:transform .11s linear}
+}
+@media(max-height:430px){.hand-label{font-size:.78em}}
