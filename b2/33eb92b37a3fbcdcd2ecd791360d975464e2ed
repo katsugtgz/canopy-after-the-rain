@@ -1,0 +1,30 @@
+src/contracts.ts
+  h_cc1f32aec57e6b 14
+src/field.css
+  h_cc1f32aec57e6b 73-76
+src/flagship/index.ts
+  h_cc1f32aec57e6b 18
+src/flagship/music.ts
+  h_cc1f32aec57e6b 12-20,25-36,84
+src/flagship/studio.ts
+  h_cc1f32aec57e6b 72
+src/main.tsx
+  h_cc1f32aec57e6b 127,130,132,199
+src/performance.ts
+  h_cc1f32aec57e6b 1-23
+src/runtime.ts
+  h_cc1f32aec57e6b 2,31,76-78,274-278,290,314,337,339,471,513
+test/keys.test.ts
+  h_cc1f32aec57e6b 1-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b233eb92b37a3fbcdcd2ecd791360d975464e2ed",
+  "prompts": {},
+  "humans": {
+    "h_cc1f32aec57e6b": {
+      "author": "Muhammad Naufal Mahdi <053792227@ecampus.ut.ac.id>"
+    }
+  }
+}
