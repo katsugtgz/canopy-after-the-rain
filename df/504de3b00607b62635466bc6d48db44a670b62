@@ -1,0 +1,19 @@
+test/daylight.test.ts
+  s_c8676dbc6bb285::t_b811e563912064 1-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "df504de3b00607b62635466bc6d48db44a670b62",
+  "prompts": {},
+  "sessions": {
+    "s_c8676dbc6bb285": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a26ddf-fa3f-75b3-8330-f3ec3febf4fd",
+        "model": "muse-ember-1.1-free"
+      },
+      "human_author": "Muhammad Naufal Mahdi <053792227@ecampus.ut.ac.id>"
+    }
+  }
+}
