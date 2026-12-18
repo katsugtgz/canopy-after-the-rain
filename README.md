@@ -1,50 +1,141 @@
-# CANOPY · After the Rain — Feel 0.4.0
+<p align="center">
+<img src="public/canopy-icon.svg" width="76" height="76" alt="CANOPY icon" />
+</p>
 
-This is a local build. The public demo may run an older revision.
+<h1 align="center">CANOPY · After the Rain</h1>
 
-A first-person 3D retreat on a tropical hillside. Walk the house and garden, cook breakfast, brew coffee, play music, relax in a hammock, or create a new place to explore. No account needed.
+<p align="center">
+<strong>A playable first-person 3D tropical hillside retreat in your browser.</strong><br />
+Walk the open-air stilt house and garden, chase volumetric dawn god rays and shifting weather, fry breakfast, brew pour-over coffee, play twilight synth loops, or generate new walkable worlds — free, local-first, zero login.
+</p>
 
-## Play
+<p align="center">
+<a href="https://katsugtgz.github.io/canopy-after-the-rain/"><strong>Launch Live Retreat →</strong></a>
+&nbsp;·&nbsp;
+<a href="#showcase">Feature Showcase</a>
+&nbsp;·&nbsp;
+<a href="#what-you-get">Highlights</a>
+&nbsp;·&nbsp;
+<a href="#self-host">Quick Start</a>
+&nbsp;·&nbsp;
+<a href="docs/architecture.md">Architecture</a>
+</p>
 
-Choose **Enter the house**. The **Time** panel offers Cerah · Blue hour (clear, 05:05), Morning rays (clear, 06:15) and After rain (drizzle, 05:05) without resetting your walk or breakfast. A browser with hardware-accelerated WebGL2 is recommended.
+<p align="center">
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/katsugtgz/canopy-after-the-rain/releases/download/v0.4.0-media/hero-brand.png" />
+<source type="image/webp" srcset="https://github.com/katsugtgz/canopy-after-the-rain/releases/download/v0.4.0-media/hero-brand.webp" />
+<img src="https://github.com/katsugtgz/canopy-after-the-rain/releases/download/v0.4.0-media/hero-brand.gif" width="100%" alt="CANOPY · After the Rain across times, god rays, perspectives, weathers, and screens" />
+</picture>
+</p>
 
-- **Desktop:** WASD or arrows to walk, Shift to walk briskly, drag to look or choose **Lock mouse**, click nearby objects directly or center them and use E. Hold C or the right mouse button for optical zoom. Escape to release the mouse or dismiss a menu. After switching tabs, drag or deliberately lock again.
-- **Touch:** drag on the left to move, drag on the right to look, and tap a nearby object or the action prompt.
-- Try the time and weather controls, or choose **Create a world** to make a walkable scene from text or a local image. This is procedural interpretation, not 3D photo reconstruction. The image is processed on your device and is not uploaded. Saved scene manifests contain parameters, not the photo.
+<p align="center">
+<sub>15s Director's Cut preview (God Rays · Shades · 8 Weathers · Optics · World Lab) — <a href="https://github.com/katsugtgz/canopy-after-the-rain/releases/download/v0.4.0-media/brand-motion.mp4">Watch full 1080p MP4</a></sub>
+</p>
 
-## Reading the room
+### Status & Releases
 
-A mouse over an object shows its own action; the center prompt remains bound to the center of the view. A short click or tap acts only if it ends on the same object and the action has not changed. Drag, pinch, and mouse lock do not activate scenery. When seated, use the center stand prompt or Escape to get up.
+<table width="100%">
+<tr>
+<td width="25%" valign="top">
+<strong>CI &amp; Quality</strong><br /><br />
+<a href="https://github.com/katsugtgz/canopy-after-the-rain/actions/workflows/pages.yml"><img src="https://github.com/katsugtgz/canopy-after-the-rain/actions/workflows/pages.yml/badge.svg?branch=main" alt="Deploy CANOPY to GitHub Pages" /></a><br />
+<sub>55 Bun tests · strict TypeScript</sub>
+</td>
+<td width="25%" valign="top">
+<strong>Current Edition</strong><br /><br />
+<a href="https://github.com/katsugtgz/canopy-after-the-rain/releases"><img src="https://img.shields.io/badge/edition-Feel_0.4.0-d6ba79?style=flat-square&labelColor=101d21" alt="Edition Feel 0.4.0" /></a><br />
+<sub>Hillside cabin &amp; World Lab</sub>
+</td>
+<td width="25%" valign="top">
+<strong>Live Deployment</strong><br /><br />
+<a href="https://katsugtgz.github.io/canopy-after-the-rain/"><img src="https://img.shields.io/badge/GitHub_Pages-Live-d0e5a6?style=flat-square&labelColor=101d21" alt="Live on GitHub Pages" /></a><br />
+<sub><a href="https://katsugtgz.github.io/canopy-after-the-rain/">katsugtgz.github.io/canopy-after-the-rain</a></sub>
+</td>
+<td width="25%" valign="top">
+<strong>Key Highlights</strong><br /><br />
+<img src="https://img.shields.io/badge/engine-Three.js_WebGL2-d6ba79?style=flat-square&labelColor=101d21" alt="Three.js WebGL2" /><br />
+<img src="https://img.shields.io/badge/privacy-100%25_On--Device-d0e5a6?style=flat-square&labelColor=101d21" alt="100% On-Device" />
+</td>
+</tr>
+</table>
 
-The cooktop distinguishes power from residual heat. Look at the pan or plate to check the first or second side; the readout counts down to scorching only while heat is on. The kettle dial, sight glass and scale follow each brewing stage. At the music desk, watch the monitor mirror notes, loop and headphone state. The sling and hammock settle under your weight. At the deck end, **Listen to the valley** brings the tree sounds forward for eight seconds; walk away or use the railing again to return to the regular mix.
+<a id="showcase"></a>
 
-## Field guide
+## Feature Showcase
 
-In the original house, tap the compass or press **/**. Choose a trail. Follow the arrow around furniture; click or tap the marked object when the guide says it is in reach, or center it and use **E** or the prompt. The guide suggests a path, never moves you. For keyboard-only looking, use **[ ]** to turn and **, .** to look down or up. **P** pauses; if you get lost, **R** returns to the entrance without clearing breakfast.
+<table width="100%">
+<tr>
+<td width="50%" valign="top">
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/katsugtgz/canopy-after-the-rain/releases/download/v0.4.0-media/feature-1.png" />
+<img src="https://github.com/katsugtgz/canopy-after-the-rain/releases/download/v0.4.0-media/feature-1.gif" width="480" alt="Volumetric sunrise god rays, midday garden stilt shadows, sunset fog, and midnight downpour" />
+</picture><br />
+<strong>1. Volumetric God Rays, Canopy Shades &amp; 8 Weathers</strong><br />
+Sweep across nine times of day — from 06:15 dawn light shafts and crisp 12:30 palm-leaf shadows to 17:35 Senja ridge fog and 22:00 midnight storms with glowing cabin lamps.
+</td>
+<td width="50%" valign="top">
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/katsugtgz/canopy-after-the-rain/releases/download/v0.4.0-media/feature-2.png" />
+<img src="https://github.com/katsugtgz/canopy-after-the-rain/releases/download/v0.4.0-media/feature-2.gif" width="480" alt="Blue-hour hammock, low-angle rainforest garden stilt orbit, and 5.2x telephoto leaf zoom" />
+</picture><br />
+<strong>2. Multi-Elevation Perspectives &amp; 5.2× Optical Lens</strong><br />
+Explore from upper-deck compass trails and the swaying hammock down to the mossy rainforest floor beneath the stilt house, or pull focus to 125 mm on dew-lit leaves.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/katsugtgz/canopy-after-the-rain/releases/download/v0.4.0-media/feature-3.png" />
+<img src="https://github.com/katsugtgz/canopy-after-the-rain/releases/download/v0.4.0-media/feature-3.gif" width="480" alt="Close-up kitchen skillet egg, gooseneck pour-over coffee scale, and twilight synth studio desk" />
+</picture><br />
+<strong>3. Close-Up Kitchen Instruments &amp; Twilight Synth Studio</strong><br />
+Crack and fry eggs with real residual-heat readouts, bloom pour-over coffee on a live scale, and play live synth chords over a four-bar looper under Last Blue skies.
+</td>
+<td width="50%" valign="top">
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="https://github.com/katsugtgz/canopy-after-the-rain/releases/download/v0.4.0-media/feature-4.png" />
+<img src="https://github.com/katsugtgz/canopy-after-the-rain/releases/download/v0.4.0-media/feature-4.gif" width="480" alt="World Lab generating sunlit pale courtyards, dawn forest clearings, and foggy lakeside lookouts" />
+</picture><br />
+<strong>4. Procedural World Lab Across Distinct Architectures</strong><br />
+Compile route-checked sunlit courtyards, lamp-lit dawn forest clearings, hillside studios, or foggy lakeside lookouts on-device from text prompts or local photos.
+</td>
+</tr>
+</table>
 
-- **Egg:** open the fridge, take an egg, crack it in the pan, then turn on the cooktop. Wait for the white to set. Use the plate for sunny-side up, or use the pan to turn the egg and wait for the second side. A scorched egg can be discarded at the plate.
-- **Coffee:** fill at the tap, heat the kettle, then fit paper and scoop grounds. Bloom the grounds at the carafe. Wait, finish the pour, fill the mug and pick it up. Tap **Sip coffee** or press **F**.
-- **Music:** sit at the desk, power the keys and play **A S D F G H J K**. If carrying coffee, put the mug down, sit, then retrieve it. **F** still plays F4; use **Shift + F** or **Sip mug** for a drink.
-- **A breather:** follow the hammock trail or find the steps to the garden. Try Last blue with Drying weather. Time, rain, audio and comfort controls are in the dock.
+<a id="what-you-get"></a>
 
-[Run an isolated, input-driven playtest](scripts/PLAYTEST.md). Run `bun scripts/scene-budget.ts` to compare scene construction and full-detail visibility at five fixed camera poses; these counts are not FPS.
+## Highlights
 
-## Cerah rendering
+* **Cerah Optics & Atmospheric Physics**: Single-pass additive dawn/amber god-ray ribbons with floating dust motes, real leaf-silhouette shadow gaps, ridge mist, eave drips, and nocturnal creek lights.
+* **Tactile Object Instruments**: Cooktop flame vs residual warmth, gooseneck kettle boil dial and pour scale, sliding timber pocket doors, and body-weighted hammock fabric.
+* **Desktop, Tablet & Touch Ready**: Walk with `WASD`/arrows + mouse drag or pointer lock on desktop, or dual-thumb steer/look + tap prompts on mobile and tablet.
+* **100% Procedural & Private**: Every mesh, material, weather system, and 3D spatial Web Audio bed is synthesized in code — no accounts, no uploads, and exportable JSON scene manifests.
 
-The light is a stylized, local 24-hour scene cycle, not a live forecast. The procedural sky, elevation-dependent ridge mist and warm interior lamps use the existing renderer. Blue and amber light shafts are soft, additive, depth-tested ribbons crossing the open deck, not a ray-traced atmosphere. They fade with sky cover and disappear in a storm. No second full-scene render or postprocessing buffer is needed. The vignette is below the HTML controls. The foliage and animated specks respect the Motion setting. This project includes no downloaded reference models or photos.
+<a id="self-host"></a>
 
-Inspiration: [Subuh Rumah 3D](https://github.com/katsugtgz/subuh-rumah-3d) pairs clear weather (Cerah) with several times. Here the combined first scene selects 05:05 and clear weather. Change either component independently or return to a preset.
+## Quick Start
 
-## Develop
+<details>
+<summary><strong>Run locally &amp; verify (Node 22.12+ / 24+ and Bun)</strong></summary>
 
-Use Node 22.12+ or 24+, and Bun for tests.
+<br />
 
 ```sh
+git clone https://github.com/katsugtgz/canopy-after-the-rain.git
+cd canopy-after-the-rain
 npm ci
 npm run dev
-npm test
-npm run lint
-npm run build
 ```
 
-GitHub Actions tests and builds the static site for its repository URL. The game uses Three.js, React and Web Audio. Models, materials and sounds are generated in code; no original reference images are distributed.
+Open `http://127.0.0.1:46273` in any WebGL2-capable browser.
+
+```sh
+npm test          # Run 55 Bun unit & integration tests
+npm run lint      # Strict TypeScript check
+npm run build     # Production build to dist/
+```
+
+For rendering internals, World Lab scene compilation, spatial audio architecture, and isolated Linux playtesting, see [`docs/architecture.md`](docs/architecture.md) and [`scripts/PLAYTEST.md`](scripts/PLAYTEST.md).
+
+</details>
